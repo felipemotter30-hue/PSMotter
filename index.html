@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRESCRIÇÕES PA</title>
+    <style>
+        :root {
+            --primary: #007AFF; --danger: #FF3B30; --warning: #FF9500; 
+            --success: #34C759; --purple: #AF52DE; --dark: #1C1C1E; 
+            --gray: #8E8E93; --light: #F2F2F7; --bg: #E5E5EA;
+        }
+        * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg); margin: 0; padding-bottom: 80px; color: #000; }
+        
+        /* HEADER & TOOLS */
+        header { background-color: #14532d; padding: 15px 15px 5px 15px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        h1 { color: white; margin: 0 0 10px 0; font-size: 1rem; text-align: center; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; }
+        
+        .tools-grid { display: grid; grid-template-columns: 1fr 80px; gap: 10px; max-width: 800px; margin: 0 auto; }
+        .search-box { width: 100%; padding: 10px; border-radius: 8px; border: none; font-size: 0.95rem; background: #2C2C2E; color: white; }
+        .weight-box { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #FF9500; font-size: 0.95rem; background: #2C2C2E; color: #FF9500; text-align: center; font-weight: bold; }
+        
+        /* NAV */
+        .nav-scroller { overflow-x: auto; white-space: nowrap; background: #fff; padding: 10px; border-bottom: 1px solid #ccc; position: sticky; top: 65px; z-index: 900; -webkit-overflow-scrolling: touch; }
+        .nav-btn { display: inline-block; padding: 6px 14px; margin-right: 6px; border-radius: 20px; background: #eee; color: #333; font-size: 0.8rem; font-weight: 700; border: 1px solid #ddd; cursor: pointer; transition: 0.2s; }
+        .nav-btn.active { background: var(--dark); color: white; }
+        .nav-btn.red { color: var(--danger); border-color: #ffcccc; background: #fff5f5; }
+
+        /* CARDS */
+        .container { max-width: 800px; margin: 0 auto; padding: 10px; }
+        .card { background: white; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); overflow: hidden; border: 1px solid #d1d1d6; }
+        .card-header { padding: 12px 15px; font-weight: 800; font-size: 0.95rem; color: white; display: flex; justify-content: space-between; align-items: center; cursor: pointer;}
+        .card-header::after { content: '▼'; font-size: 0.8rem; opacity: 0.7; }
+        
+        /* COLORS */
+        .bg-red { background: var(--danger); }
+        .bg-lyelow { background: var(--warning); color: black !important; }
+        .bg-green { background: var(--success); }
+        .bg-blue { background: var(--primary); }
+        .bg-purple { background: var(--purple); }
+        .bg-gray { background: var(--gray); }
+        .bg-dark { background: var(--dark); }
+
+        .card-body { padding: 15px; display: none; } 
+        .card.open .card-body { display: block; }
+
+        /* ALERTS */
+        .flag { padding: 10px; margin-bottom: 12px; border-radius: 6px; font-size: 0.85rem; line-height: 1.4; }
+        .flag-red { background: #FFF0F0; border-left: 4px solid var(--danger); color: #C00; }
+        .flag-yellow { background: #FFF9E6; border-left: 4px solid var(--warning); color: #554400; }
+        .flag-blue { background: #E6F0FF; border-left: 4px solid var(--primary); color: #004085; }
+        .flag-green { background: #E6FFFA; border-left: 4px solid var(--success); color: #006600; }
+
+        /* RX BLOCKS */
+        .rx-section { margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 10px; }
+        .rx-header { font-size: 0.8rem; font-weight: 800; color: var(--dark); text-transform: uppercase; margin-bottom: 5px; display: flex; align-items: center; justify-content: space-between; }
+        .rx-badge { font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; color: white; margin-left: 5px;}
+        .badge-sus { background: var(--success); }
+        .badge-premium { background: var(--primary); }
+        .badge-alert { background: var(--danger); }
+        
+        .rx-box { background: #F2F2F7; border: 1px solid #E5E5EA; border-radius: 8px; padding: 12px; position: relative; font-family: "SF Mono", "Menlo", monospace; font-size: 0.9rem; color: #000; white-space: pre-wrap; margin-bottom: 10px; }
+        
+        /* CALCULATOR STYLES */
+        .calc-dose { color: white; background: var(--primary); padding: 2px 6px; border-radius: 4px; font-weight: bold; cursor: help; }
+        .calc-dose.warning { background: var(--warning); color: black; }
+        .calc-dose.danger { background: var(--danger); }
+
+        .copy-btn { position: absolute; top: 8px; right: 8px; background: white; border: 1px solid #ccc; padding: 3px 8px; border-radius: 5px; font-size: 0.7rem; font-weight: bold; cursor: pointer; color: var(--primary); z-index: 10; }
+        .hidden { display: none !important; }
+
+        /* Extra formatting */
+        .dilution-info { font-size: 0.8rem; color: #666; margin-bottom: 5px; display: block; font-style: italic; }
+        .antidote-info { font-size: 0.75rem; color: #C00; margin-top: 5px; display: block; font-weight: bold; border-top: 1px dotted #ffcccc; padding-top: 3px;}
+        strong { color: var(--dark); }
+        ul { margin: 5px 0 10px 20px; padding: 0; }
+        li { margin-bottom: 4px; }
+    </style>
+    <script>
+        function toggle(header) {
+            header.parentElement.classList.toggle('open');
+        }
+
+        function filterSystem() {
+            let input = document.getElementById('search').value.toLowerCase();
+            let cards = document.getElementsByClassName('card');
+            for (let card of cards) {
+                let key = card.getAttribute('data-key');
+                let text = card.innerText.toLowerCase();
+                card.classList.toggle('hidden', !(key.includes(input) || text.includes(input)));
+            }
+        }
+
+        function filterCat(cat) {
+            let cards = document.getElementsByClassName('card');
+            for (let card of cards) {
+                if (cat === 'all' || card.classList.contains(cat)) card.classList.remove('hidden');
+                else card.classList.add('hidden');
+            }
+            let btns = document.getElementsByClassName('nav-btn');
+            for(let btn of btns) btn.classList.remove('active');
+            event.target.classList.add('active');
+        }
+
+        function updateDoses() {
+            let weight = parseFloat(document.getElementById('weight').value);
+            let spans = document.getElementsByClassName('calc-dose');
+            let display = document.getElementsByClassName('weight-display');
+            
+            if (display.length > 0) {
+                for(let d of display) d.innerText = weight || '--';
+            }
+
+            for (let span of spans) {
+                if (!weight || weight <= 0) {
+                    span.innerText = "Calc";
+                    continue;
+                }
+                
+                let factor = parseFloat(span.getAttribute('data-factor'));
+                let min = parseFloat(span.getAttribute('data-min'));
+                let max = parseFloat(span.getAttribute('data-max'));
+                let type = span.getAttribute('data-type') || '';
+                let absMax = parseFloat(span.getAttribute('data-abs-max'));
+                
+                let val = 0;
+
+                // Lógica de intervalo
+                if (min && max && !factor) {
+                    let valMin = (weight * min).toFixed(1);
+                    let valMax = (weight * max).toFixed(1);
+                    span.innerText = valMin + '-' + valMax;
+                } else {
+                    val = weight * factor;
+                    
+                    // Teto absoluto
+                    if (absMax && val > absMax) val = absMax;
+                    // Teto Gotas
+                    if (type === 'gotas' && val > 40) val = 40;
+
+                    // Arredondamento
+                    if (val < 1) span.innerText = val.toFixed(2);
+                    else if (val < 10) span.innerText = val.toFixed(1);
+                    else span.innerText = Math.round(val);
+                }
+            }
+        }
+
+        function copy(btn) {
+            let text = btn.parentElement.innerText.replace('Copiar', '').replace(/Calc/g, '').trim();
+            navigator.clipboard.writeText(text).then(() => {
+                let original = btn.innerText;
+                btn.innerText = "Copiado!";
+                setTimeout(() => btn.innerText = original, 1500);
+            });
+        }
+    </script>
+</head>
+<body>
+
+<header>
+    <h1>PRESCRIÇÃO RÁPIDA FELIPE</h1>
+    <div class="tools-grid">
+        <input type="text" id="search" class="search-box" placeholder="🔍 Buscar (ex: intubação, sepse, dengue)..." onkeyup="filterSystem()">
+        <input type="number" id="weight" class="weight-box" placeholder="PESO (kg)" onkeyup="updateDoses()">
+    </div>
+</header>
+
+<div class="nav-scroller">
+    <span class="nav-btn active" onclick="filterCat('all')">Todos</span>
+    <span class="nav-btn red" onclick="filterCat('red')">🚨 Sala Vermelha</span>
+    <span class="nav-btn" onclick="filterCat('cardio')">🫀 Cardio</span>
+    <span class="nav-btn" onclick="filterCat('resp')">🫁 Resp</span>
+    <span class="nav-btn" onclick="filterCat('neuro')">🧠 Neuro/Psiq</span>
+    <span class="nav-btn" onclick="filterCat('gastro')">🤢 Gastro</span>
+    <span class="nav-btn" onclick="filterCat('infecto')">🩹 Nefro/Urologia</span>
+    <span class="nav-btn" onclick="filterCat('trauma')">🦴 Trauma/Ortop</span>
+    <span class="nav-btn" onclick="filterCat('dermato')">J Dermato/Misc</span>
+    <span class="nav-btn" onclick="filterCat('reumato')">🖐🏼 Reumato</span>
+    <span class="nav-btn" onclick="filterCat('obs')">👶 Ped/Obs</span>
+</div>
+
+<div class="container">
+
+    <!-- ==============================================
+         SALA VERMELHA & SUPORTE DE VIDA (RED)
+         ============================================== -->
+
+    <div class="card red" data-key="intubação sri tubo orotraqueal succinilcolina rocuronio etomidato cetamina propofol fentanil midazolam via aerea">
+        <div class="card-header bg-red" onclick="toggle(this)">INTUBAÇÃO (SRI) - PASSO A PASSO</div>
+        <div class="card-body">
+            <div class="flag flag-yellow">
+                <strong>OS 7 Ps:</strong> Preparação, Pré-oxigenação (3min), Pré-tratamento (Fentanil/Lidocaína), Paralisia com Indução, Posicionamento, Passagem do Tubo, Pós-intubação.
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">1. Pré-tratamento (Opcional - 3 min antes)</div>
+                
+                <div class="rx-box"><strong>FENTANIL</strong> (Amp 50mcg/mL)
+<span class="dilution-info">Indicação: HIC, Dissecção, IAM (Bloqueio simpático).</span>
+Dose (3 mcg/kg): <span class="calc-dose" data-factor="3">Calc</span> mcg (<span class="calc-dose" data-factor="0.06">Calc</span> mL).
+<em>*EV Lento (1-2 min). Risco de tórax rígido se rápido.</em>
+<span class="antidote-info">Antídoto: Naloxona 0,04 a 0,4 mg IV.</span><button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+
+                <div class="rx-box"><strong>LIDOCAÍNA 2%</strong> (Sem Vaso - 20mg/mL)
+<span class="dilution-info">Indicação: Neuroproteção (Suspeita de HIC) e Asma (Hiperreatividade).</span>
+Dose (1,5 mg/kg): <span class="calc-dose" data-factor="1.5">Calc</span> mg (<span class="calc-dose" data-factor="0.075">Calc</span> mL).
+<em>*EV Bolus direto.</em><button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">2. Indução (Escolha UM sedativo)</div>
+                <div class="rx-box" style="border-left: 4px solid var(--success);">
+                    <strong>ETOMIDATO</strong> (Amp 2mg/mL) <span class="rx-badge badge-premium">Padrão Ouro</span>
+                    <span class="dilution-info">Vantagem: Estabilidade hemodinâmica.</span>
+                    Dose (0,3 mg/kg): <span class="calc-dose" data-factor="0.3">Calc</span> mg (<span class="calc-dose" data-factor="0.15">Calc</span> mL).
+                    <button class="copy-btn" onclick="copy(this)">Copiar</button>
+                </div>
+                <div class="rx-box" style="border-left: 4px solid var(--warning);">
+                    <strong>CETAMINA</strong> (Amp 50mg/mL) <span class="rx-badge badge-premium">Asma/Choque</span>
+                    <span class="dilution-info">Vantagem: Broncodilatador e sobe PA. CI: IAM, HIC.</span>
+                    Dose (1,5 a 2 mg/kg): <span class="calc-dose" data-min="1.5" data-max="2.0">Calc</span> mg.
+                    Volume (aprox): <span class="calc-dose" data-factor="0.035">Calc</span> mL.
+                    <button class="copy-btn" onclick="copy(this)">Copiar</button>
+                </div>
+                <div class="rx-box" style="border-left: 4px solid var(--danger);">
+                    <strong>MIDAZOLAM</strong> (Amp 5mg/mL ou 15mg/3mL)
+                    <span class="dilution-info">Indutor hipnótico. Cardiodepressor (Cuidado se choque).</span>
+                    Dose (0,3 mg/kg): <span class="calc-dose" data-factor="0.3">Calc</span> mg (<span class="calc-dose" data-factor="0.06">Calc</span> mL).
+                    <span class="antidote-info">Antídoto: Flumazenil 0,2 mg IV.</span>
+                    <button class="copy-btn" onclick="copy(this)">Copiar</button>
+                </div>
+                <div class="rx-box" style="border-left: 4px solid var(--danger);">
+                    <strong>PROPOFOL</strong> (Amp 10mg/mL) <span class="rx-badge badge-alert">Neuro</span>
+                    <span class="dilution-info">Vantagem: Neuroproteção. RISCO: Hipotensão grave.</span>
+                    Dose (1,5 mg/kg): <span class="calc-dose" data-factor="1.5">Calc</span> mg (<span class="calc-dose" data-factor="0.15">Calc</span> mL).
+                    <button class="copy-btn" onclick="copy(this)">Copiar</button>
+                </div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">3. Bloqueio Neuromuscular (Imediato)</div>
+                <div class="rx-box">
+                    <strong>SUCCINILCOLINA</strong> (Pó 100mg ou 500mg)
+                    <span class="dilution-info">Despolarizante. Início rápido. CI: Hipercalemia, Queimado/Trauma >24h.</span>
+                    <strong>DILUIÇÃO:</strong> Diluir 1 frasco (100mg) em <strong>10 mL</strong> AD. (Conc: 10 mg/mL).
+                    Dose (1,5 mg/kg): <span class="calc-dose" data-factor="1.5">Calc</span> mg.
+                    <strong>Volume a aspirar:</strong> <span class="calc-dose" data-factor="0.15">Calc</span> mL.
+                    <button class="copy-btn" onclick="copy(this)">Copiar</button>
+                </div>
+                <div class="rx-box">
+                    <strong>ROCURÔNIO</strong> (Amp 10mg/mL)
+                    <span class="dilution-info">Não-despolarizante. Dose de SRI deve ser alta (1.2).</span>
+                    Dose (1,2 mg/kg): <span class="calc-dose" data-factor="1.2">Calc</span> mg (<span class="calc-dose" data-factor="0.12">Calc</span> mL).
+                    <span class="antidote-info">Antídoto: Sugammadex (16mg/kg se imediato).</span>
+                    <button class="copy-btn" onclick="copy(this)">Copiar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card red" data-key="pcr parada cardiaca acls adrenalina amiodarona lidocaina 5h5t gestante equipe pos-parada alteplase">
+        <div class="card-header bg-red" onclick="toggle(this)">PCR / ACLS (EQUIPE & CONDUTAS)</div>
+        <div class="card-body">
+            
+            <div class="rx-section">
+                <div class="rx-header">Funções da Equipe (Alta Performance)</div>
+                <div class="rx-box">1. <strong>Líder/Médico (+ PCR Coach):</strong> Coordena, analisa ritmo, define condutas (não comprime).
+2. <strong>Compressões 01 e 02:</strong> Revezar a cada 2 min (ou cansaço).
+3. <strong>Vias Aéreas:</strong> Ventilação (Ambu/IOT) + Capnografia.
+4. <strong>Medicação:</strong> Acesso venoso, preparo e administração.
+5. <strong>Cronometrista:</strong> Tempo do ciclo (2min) e da adrenalina (3-5min).</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">Drogas (Ciclos)</div>
+                <div class="rx-box" style="border-left: 4px solid var(--danger);"><strong>ADRENALINA 1mg</strong> (Amp 1mL)
+Dose: 1 mg EV a cada 3-5 minutos (ciclos ímpares).
+<em>*Diluição: Pura + Flush 20mL + Elevar membro.</em><button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+
+                <div class="rx-box"><strong>AMIODARONA</strong> (Amp 150mg/3mL)
+<em>*Indicado em FV/TV sem pulso (após 3º choque).</em>
+1ª Dose: 300 mg (2 amp) em bolus.
+2ª Dose: 150 mg (1 amp) se refratário.
+<em>*Se indisponível: Lidocaína 1 a 1,5 mg/kg.</em><button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">Intervenções Específicas (5H e 5T)</div>
+                <div class="rx-box"><strong>Acidose:</strong> Hiperventilação controlada (lavar CO2). Bicarbonato 8,4% (1mEq/kg) se acidose prévia ou intoxicação tricíclicos.
+<strong>Hipercalemia:</strong> Gluconato de Cálcio 10% (1 amp), Bicarbonato, Solução Polarizante (Glicoinsulina).
+<strong>Hipocalemia / Torsades:</strong> Sulfato de Magnésio 2g EV Bolus. (KCl se refratário/pós-parada).
+<strong>TEP Maciço:</strong> Alteplase (rtPA) - <em>Medida de exceção (heroica) se alta suspeita/confirmado.</em>
+<strong>Tensão (Pneumotórax):</strong> Descompressão torácica imediata.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">Pós-Parada (RCE)</div>
+                <div class="rx-box"><strong>AVALIAÇÃO ("5 Ps"):</strong>
+1. <strong>Pulso/Pressão:</strong> Droga vasoativa se PAM < 65 (Noradrenalina).
+2. <strong>Pulmão:</strong> IOT, RX Tórax. Evitar hiperventilação.
+3. <strong>Saturação:</strong> Alvo 92-98% (Evitar hiperóxia).
+4. <strong>"Cabeção" (Neuro):</strong> Glasgow, Pupilas. Se comatoso: TTM (32-36ºC) e TC Crânio.
+
+<strong>MANUTENÇÃO ANTIARRÍTMICA (Se usada na PCR):</strong>
+- Amiodarona: 900mg em 24h (Bomba).
+- Lidocaína: 1 a 4 mg/min.
+
+<strong>ROTINA:</strong> ECG 12 deriv, Labs gerais, Gasometria, Vaga UTI.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card trauma" data-key="trauma choque hemorragico xabcde pneumotorax tamponamento txa glasgow atls">
+        <div class="card-header bg-gray" onclick="toggle(this)">TRAUMA: XABCDE COMPLETO & TÓRAX</div>
+        <div class="card-body">
+            <div class="flag flag-red">
+                <strong>ATLS 11 (Conceito X):</strong> A prioridade absoluta é parar hemorragia exsanguinante (Torniquete em extremidades, Compressão direta em junções) ANTES da Via Aérea.
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">A - Via Aérea & Coluna Cervical</div>
+                <div class="rx-box"><strong>1. Avaliação:</strong>
+- Fonação preservada? (Se fala, A está pérvia).
+- Sinais de obstrução: Roncos, Gurguejo, Estridor, Agitação (Hipóxia).
+- <strong>Conduta Imediata:</strong> Aspirar secreções, retirar corpos estranhos.
+
+<strong>2. Manobras & Dispositivos:</strong>
+- <strong>Chin Lift / Jaw Thrust:</strong> Elevação do mento/anteriorização da mandíbula (Cuidado com cervical!).
+- <strong>Guedel (Cânula Orofaríngea):</strong> Apenas se inconsciente (sem reflexo). Medir do lóbulo da orelha à rima labial.
+- <strong>Colar Cervical + Prancha:</strong> Restrição de movimento até descartar lesão.
+
+<strong>3. Via Aérea Definitiva (IOT) - Indicações:</strong>
+- Apneia ou GCS < 8.
+- Incapacidade de manter oxigenação (SaO2 < 90%).
+- Risco de aspiração (Vômitos, Sangramento profuso).
+- Comprometimento iminente (Queimadura de face/VA, Hematoma cervical em expansão).</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">B - Respiração & Ventilação</div>
+                <div class="rx-box"><strong>1. Alvos de Saturação (O2 Suplementar):</strong>
+- <strong>Trauma/Geral:</strong> 94% - 98%.
+- <strong>DPOC/Retentor:</strong> 88% - 92%.
+- <strong>Pós-PCR:</strong> 92% - 98% (Evitar hiperóxia).
+- <strong>Gestante:</strong> ≥ 95%.
+
+<strong>2. Exame Físico Específico:</strong>
+- Inspeção (Movimento assimétrico? Tórax instável?), Palpação (Creptos? Enfisema?), Percussão (Macicez=Hemo / Timpanismo=Pneumo), Ausculta.
+
+<strong>3. LESÕES TORÁCICAS & CONDUTAS:</strong>
+- <strong>Pneumotórax Hipertensivo:</strong> <span class="antidote">Descompressão Imediata</span> com Jelco 14G no 5º EIC (Linha Axilar Anterior ou Média). -> Depois Drenagem.
+- <strong>Pneumotórax Aberto:</strong> Curativo de 3 pontas (valvulado) imediato -> Drenagem selo d'água.
+- <strong>Tórax Instável:</strong> Analgesia potente (Morfina/Fentanil) + O2. Não enfaixar. VNI/IOT se insuficiência respiratória.
+- <strong>Hemotórax Maciço:</strong> Drenagem 5º EIC. Se saída imediata > 1500mL ou > 200mL/h por 2-4h -> Toracotomia de Urgência.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">C - Circulação & Choque (ATLS 11)</div>
+                <div class="rx-box"><strong>1. Diagnóstico de Choque:</strong>
+- Taquicardia (Sinal precoce), Pele fria/pegajosa, Hipotensão (Sinal tardio - Classe III), Pulsos finos.
+- <strong>Acessos:</strong> 2 jelcos calibrosos (14G/16G) antecubitais. Se falha: Intraóssea (IO) ou Central.
+
+<strong>2. Reposição Volêmica (Restritiva):</strong>
+- <strong>Cristaloide:</strong> Ringer Lactato (ou SF 0,9%) aquecido a 39ºC.
+- <strong>Dose Teste:</strong> 1 Litro (Adulto) ou 20 mL/kg (Criança). Correr aberto/rápido.
+- <strong>Sem melhora?</strong> NÃO fazer mais soro. Iniciar <strong>PROTOCOLO DE TRANSFUSÃO MACIÇA (1:1:1)</strong> (Hemácias, Plasma, Plaquetas).
+- <em>*Meta: PAS 80-90 mmHg (Hipotensão permissiva) até cirurgia (exceto em TCE).</em>
+
+<strong>3. Ácido Tranexâmico (TXA):</strong>
+- Indicado se < 3h do trauma e suspeita de sangramento.
+- <strong>Ataque:</strong> 1g em 100mL SF, correr IV em 10 min.
+- <strong>Manutenção:</strong> 1g em 500mL SF, correr IV em 8h.
+
+<strong>4. Lesões Cardíacas Específicas:</strong>
+- <strong>Tamponamento (Tríade de Beck):</strong> Hipotensão + Turgência Jugular + Bulhas Abafadas. <em>Conduta:</em> Pericardiocentese (Agulha subxifoide).
+- <strong>Dissecção Aórtica (Suspeita):</strong> Controle rigoroso de FC (Esmolol) e PA (Nitroprussiato). AngioTC se estável.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">D - Neurológico</div>
+                <div class="rx-box"><strong>1. Glasgow (GCS):</strong> Avaliar Abertura Ocular (4), Resposta Verbal (5), Motora (6).
+<strong>2. Pupilas:</strong> Isocóricas? Fotorreagentes? (Anisocoria = Herniação = IOT + Neuro).
+<strong>3. HGT (Glicemia):</strong> Obrigatório para descartar hipoglicemia mimetizando rebaixamento.
+<strong>4. Base de Crânio (Sinais):</strong>
+- Olhos de Guaxinim, Sinal de Battle (retroauricular), Otorreia/Rinorreia (LCR).
+- <em>*Contraindica sondagem nasogástrica (passar orogástrica).</em></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">E - Exposição & Controle Térmico</div>
+                <div class="rx-box">1. Despir completamente (cortar roupas) para avaliar dorso e lesões ocultas.
+2. <strong>Prevenir Hipotermia (Mortal):</strong> Cobertores térmicos, sala aquecida, fluidos aquecidos. A hipotermia piora a coagulopatia (Tríade Letal).</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card trauma" data-key="queimadura parkland atls 11 formula hidratacao ringer lactato scq diurese">
+        <div class="card-header bg-gray" onclick="toggle(this)">QUEIMADURAS (ATLS 11 - TITULAÇÃO)</div>
+        <div class="card-body">
+            <div class="flag flag-red">
+                <strong>ATENÇÃO (ATLS 11):</strong> O volume calculado é apenas uma ESTIMATIVA INICIAL. O tratamento real é <strong>ajustar a taxa de infusão hora a hora</strong> para atingir a meta de diurese. Evite "Fluid Creep" (sobrecarga).
+            </div>
+            
+            <div class="rx-section">
+                <div class="rx-header">1. Fórmula Inicial (Total 24h)</div>
+                <div class="rx-box"><strong>SOLUÇÃO:</strong> Ringer Lactato (Aquecido a 39ºC).
+
+<strong>ADULTO (Térmica):</strong> 2 mL x Peso x %SCQ.
+<strong>CRIANÇA (< 14 anos):</strong> 3 mL x Peso x %SCQ.
+<strong>ELÉTRICA (Qualquer idade):</strong> 4 mL x Peso x %SCQ.
+
+<span class="dilution-info">Exemplo 70kg, 20% SCQ (Térmica):</span>
+Volume Total 24h: <span class="calc-dose" data-factor="40">Calc</span> mL.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">2. Cálculo da Vazão Inicial (mL/h)</div>
+                <div class="rx-box"><strong>REGRA DE INFUSÃO:</strong>
+- Metade do Volume Total (24h) deve correr nas <strong>primeiras 8 horas</strong>.
+- A outra metade nas 16 horas seguintes.
+
+<strong>FÓRMULA DA VAZÃO (Bomba de Infusão):</strong>
+Vazão Inicial = (Volume Total ÷ 2) ÷ 8.
+
+<span class="dilution-info">Prescrição Prática:</span>
+<strong>1. Ringer Lactato --------------------- ACM mL/h</strong>
+   (Em Bomba de Infusão Contínua).</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">3. Ajuste pela Diurese (Obrigatório)</div>
+                <div class="rx-box"><strong>ALVOS DE DIURESE HORÁRIA:</strong>
+- <strong>Adulto:</strong> 0,5 mL/kg/h.
+- <strong>Criança (< 30kg):</strong> 1 mL/kg/h.
+- <strong>Elétrica (Urina escura):</strong> 1 a 1,5 mL/kg/h (até clarear).
+
+<strong>REGRA DE AJUSTE (Titulação):</strong>
+- <strong>Diurese BAIXA (< meta):</strong> Aumentar vazão do soro em 20-30%.
+- <strong>Diurese ALTA (> meta):</strong> Reduzir vazão do soro em 20-30%.
+- <em>*Não fazer bolus de volume para corrigir diurese, apenas ajuste a taxa (exceto se hipotensão/choque franco).</em><button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+            
+            <div class="rx-section">
+                <div class="rx-header">4. Manutenção Pediátrica (Adicional)</div>
+                <div class="rx-box">Em crianças < 30kg, a reserva de glicogênio é baixa.
+Além do Ringer da queimadura, manter acesso paralelo com <strong>Soro Glicosado 5%</strong> na taxa de manutenção basal para evitar hipoglicemia.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card red" data-key="anafilaxia choque anafilatico adrenalina alergia edema glote urticaria angioedema">
+        <div class="card-header bg-red" onclick="toggle(this)">ANAFILAXIA & REAÇÕES ALÉRGICAS</div>
+        <div class="card-body">
+            
+            <div class="rx-section">
+                <div class="rx-header">1. Grave: Anafilaxia (Choque/Glote)</div>
+                <div class="flag flag-red"><strong>AÇÃO IMEDIATA: ADRENALINA IM.</strong> (Vasto Lateral Coxa).</div>
+                
+                <div class="rx-box" style="border-left: 5px solid red;"><strong>ADRENALINA 1mg/mL (Pura)</strong>
+<strong>ADULTO:</strong> 0,5 mg (0,5 mL) IM.
+<strong>PEDIATRIA:</strong> 0,01 mg/kg (<span class="calc-dose" data-factor="0.01">Calc</span> mL). Max 0,3mL.
+Repetir a cada 5-15 min se necessário.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+                
+                <div class="rx-box"><strong>Adjuvantes (2ª Linha - Após Adrenalina):</strong>
+1. <strong>Expansão Volêmica:</strong> SF 0,9% 20mL/kg (Se hipotensão).
+2. <strong>Corticóide:</strong> Hidrocortisona 200-500mg EV.
+3. <strong>Anti-histamínico:</strong> Prometazina 25-50mg IM/EV.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">2. Leve/Moderada: Urticária/Angioedema</div>
+                <div class="flag flag-yellow">Sem hipotensão, sem estridor, sem falta de ar. Apenas lesão cutânea/edema.</div>
+                
+                <div class="rx-box"><strong>NO PRONTO SOCORRO:</strong>
+1. <strong>Anti-histamínico:</strong> Prometazina (Fenergan) 25mg IM (ou Dexclorfeniramina IV).
+2. <strong>Corticóide:</strong> Hidrocortisona 100-500mg EV ou Prednisona 20-40mg VO ou Dexamethasone 10mg IM/EV.
+<em>*Observação por 1-2 horas.</em><button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">3. Receita de Alta (Adulto)</div>
+                <div class="rx-box"><strong>1. Prednisona 20mg ----------------------- 1 caixa</strong>
+   Tomar 2 comprimidos (40mg) 1 vez ao dia por 3 a 5 dias.
+
+<strong>2. Anti-histamínico (Escolha 1):</strong>
+   - <strong>Loratadina 10mg:</strong> 1 cp ao dia por 5 dias. (Não dá sono).
+   - <strong>Fexofenadina 120/180mg:</strong> 1 cp ao dia.
+   - <strong>Dexclorfeniramina (Polaramine) 2mg:</strong> 1 cp de 8/8h (Dá sono).<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">4. Receita de Alta (Pediatria)</div>
+                <div class="rx-box" style="border-left: 4px solid var(--primary);"><strong>1. Prednisolona (Prelone) 3mg/mL ou 1mg/mL:</strong>
+   - Dose: 1 a 2 mg/kg/dia (Max 40mg). Por 3-5 dias.
+   - Volume (Prelone 3mg/mL): <span class="calc-dose" data-factor="0.5" data-abs-max="13">Calc</span> mL 1x ao dia.
+
+<strong>2. Anti-histamínico (Xarope):</strong>
+   - <strong>Desloratadina (0,5mg/mL):</strong> 6-11 meses (2mL), 1-5 anos (2,5mL), 6-11 anos (5mL). 1x ao dia.
+   - <strong>Dexclorfeniramina (0,4mg/mL):</strong> <span class="calc-dose" data-factor="0.2">Calc</span> mL de 8/8h. (Dá sono!).<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card infecto" data-key="sepse antibiotico pneumonia itu celulite ceftriaxone tazocin">
+        <div class="card-header bg-red" onclick="toggle(this)">SEPSE & CHOQUE SÉPTICO</div>
+        <div class="card-body">
+            
+            <div class="rx-section">
+                <div class="rx-header">1. Rastreio & Diagnóstico (Kit Sepse)</div>
+                <div class="rx-box"><strong>EXAMES IMEDIATOS:</strong>
+1. Hemoculturas (2 pares) - Antes do ATB!
+2. Lactato Arterial (Repetir em 2-4h se > 2 mmol/L).
+3. Hemograma, PCR/Procalcitonina, Creatinina, Bilirubinas, Gasometria Arterial.
+4. Cultura de sítio suspeito (Urina, Liquor, Secreção).</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">2. Ressuscitação Volêmica</div>
+                <div class="rx-box"><strong>CRISTALOIDE (Ringer ou SF):</strong>
+- Iniciar se Hipotensão ou Lactato > 4.
+- <strong>Dose:</strong> 30 mL/kg em bolus (até 3 horas).
+- <strong>Volume Total:</strong> <span class="calc-dose" data-factor="30">Calc</span> mL.
+<em>*Reavaliar se sinais de congestão pulmonar.</em><button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">3. Antibioticoterapia Empírica (Escolha)</div>
+                
+                <div class="rx-box" style="border-left: 4px solid var(--primary);"><strong>FOCO PULMONAR (Pneumonia Grave):</strong>
+- <strong>Ceftriaxona 2g EV</strong> (1x/dia) +
+- <strong>Azitromicina 500mg EV/VO</strong> (1x/dia)
+<em>*Se risco Pseudomonas (Bronquiectasia/Internação prévia): Piperacilina-Tazobactam (Tazocin).</em></div>
+
+                <div class="rx-box" style="border-left: 4px solid var(--warning);"><strong>FOCO ABDOMINAL (Colangite/Diverticulite):</strong>
+- <strong>Ceftriaxona 2g EV</strong> (1x/dia) +
+- <strong>Metronidazol 500mg EV</strong> (8/8h)
+<em>*Opção Monoterapia: Tazocin 4.5g (6/6h).</em></div>
+
+                <div class="rx-box" style="border-left: 4px solid var(--success);"><strong>FOCO URINÁRIO (Pielonefrite):</strong>
+- <strong>Ceftriaxona 1g a 2g EV</strong> (1x/dia).
+- <em>*Se Alergia B-Lactâmico: Ciprofloxacino 400mg EV (12/12h).</em></div>
+
+                <div class="rx-box" style="border-left: 4px solid var(--danger);"><strong>INDETERMINADO / GRAVE / NOSOCOMIAL:</strong>
+- <strong>Piperacilina-Tazobactam (Tazocin):</strong> 4.5g EV em 3-4h (6/6h).
+- <strong>Meropenem (Se choque refratário/ESBL):</strong> 1g EV (8/8h).
+- <em>*Associar Vancomicina se risco MRSA (Cateter/Pele).</em></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">4. Vasopressor (Se PAM < 65 pós-volume)</div>
+                <div class="rx-box"><strong>NORADRENALINA (1ª Linha):</strong>
+- Iniciar precoce se hipotensão grave (Diastólica < 40).
+- <strong>Diluição Padrão:</strong> 4 ampolas (16mg) em 234 mL SG 5%.
+- Iniciar 5-10 mL/h e titular para PAM > 65 mmHg.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card red" data-key="choque pediatrico pals sepsis volume adrenalina crianca holiday segar manutencao">
+        <div class="card-header bg-red" onclick="toggle(this)">CHOQUE PEDIÁTRICO (PALS) & MANUTENÇÃO</div>
+        <div class="card-body">
+            
+            <div class="rx-section">
+                <div class="rx-header">1. Reconhecimento</div>
+                <div class="rx-box"><strong>Compensado:</strong> Taquicardia, perfusão > 2s, extremidades frias, pulsos periféricos finos. <em>PA Normal.</em>
+<strong>Descompensado (Hipotensivo):</strong> Hipotensão (Sinal tardio!), rebaixamento, pulsos centrais fracos.
+<em>*Meta: Reverter o choque em < 60 min (Golden Hour).</em></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">2. Expansão Volêmica (Bolus)</div>
+                <div class="rx-box"><strong>Cristaloide (SF 0,9% ou Ringer):</strong>
+- Dose: 20 mL/kg em bolus rápido (5-10 min).
+- <strong>Volume do Bolus:</strong> <span class="calc-dose" data-factor="20">Calc</span> mL.
+- <em>Repetir até 3x (Total 60mL/kg) se não houver hepatomegalia/creptação.</em></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">3. Drogas Vasoativas</div>
+                <div class="rx-box"><strong>Choque Frio (Má perfusão):</strong> Adrenalina 0,05 - 0,3 mcg/kg/min.
+<strong>Choque Quente (Flash capilar):</strong> Noradrenalina 0,05 - 0,1 mcg/kg/min.
+
+<strong>DILUIÇÃO PRÁTICA ("Regra do 0,6"):</strong>
+- mg da droga = 0,6 x Peso (kg).
+- <strong>Qtd a aspirar da ampola:</strong> <span class="calc-dose" data-factor="0.6">Calc</span> mg.
+- Diluir essa quantidade em <strong>100 mL de SF 0,9%</strong>.
+- <em>*Nesta solução: 1 mL/h = 0,1 mcg/kg/min.</em></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">4. Manutenção (Holliday-Segar)</div>
+                <div class="rx-box"><strong>VOLUME DIÁRIO (Regra 100-50-20):</strong>
+- <strong>Até 10 kg:</strong> 100 mL/kg.
+- <strong>10 a 20 kg:</strong> 1000 mL + 50 mL p/ cada kg acima de 10.
+- <strong>> 20 kg:</strong> 1500 mL + 20 mL p/ cada kg acima de 20.
+<em>*Dividir o total por 24 para achar a vazão em mL/h.</em>
+
+<strong>ELETRÓLITOS (Regra Prática 3-2):</strong>
+- <strong>Na+:</strong> 3 mEq para cada 100mL de soro.
+- <strong>K+:</strong> 2 mEq para cada 100mL de soro.
+
+<span class="dilution-info">Exemplo de Prescrição (Solução 1:4):</span>
+SG 5% 400 mL + SF 0,9% 100 mL + KCl 10% 10 mL.
+(Resulta em aprox: Na 30mEq/L e K 25mEq/L).</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card red" data-key="droga vasoativa noradrenalina vasopressina dobutamina nipride tridil choque hipotensao">
+        <div class="card-header bg-red" onclick="toggle(this)">DROGAS VASOATIVAS: DILUIÇÃO & AJUSTE</div>
+        <div class="card-body">
+            
+            <div class="rx-section">
+                <div class="rx-header">1. Regras de Ouro e Ajuste Fino</div>
+                <div class="rx-box"><strong>AJUSTE FINO (TITULAÇÃO):</strong>
+- Nunca ligue e vá embora. Avalie a cada 5-10 minutos.
+- <strong>Meta PAM:</strong> > 65 mmHg (Choque).
+- <strong>Meta PAS:</strong> < 140 mmHg (Emergência Hipertensiva).
+- <strong>Desmame:</strong> Apenas quando estável > 2-4h. Reduzir 1-2 mL/h por vez. Nunca desligar de súbito (efeito rebote).
+
+<strong>VIA DE ADMINISTRAÇÃO:</strong>
+- Ideal: Cateter Central (CVC).
+- Periférico: Apenas temporário (jelco calibroso na fossa antecubital) até pegar central. Risco de necrose por extravasamento.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">2. Vasopressores (Choque)</div>
+                <div class="rx-box" style="border-left: 4px solid var(--danger);"><strong>NORADRENALINA (Padrão Ouro)</strong>
+- <strong>Indicação:</strong> Choque Séptico, Cardiogênico (associado), Neurogemico.
+- <strong>Contraindicação:</strong> Hipovolemia não corrigida (fazer volume antes!).
+- <strong>DILUIÇÃO PADRÃO (Concentrada):</strong>
+  4 ampolas (16mg) + 234 mL SG 5%. (Total 250mL).
+  <em>*Preferir Glicosado 5% (estabilidade), mas pode SF.</em>
+- <strong>Dose Inicial (70kg):</strong> 5 a 10 mL/h em Bomba.
+  <em>*Titular 2-3 mL/h a cada 5 min até PAM > 65.</em>
+
+<strong>VASOPRESSINA (2ª Linha)</strong>
+- <strong>Indicação:</strong> Choque refratário (poupa nora) ou acidose grave (nora não funciona bem).
+- <strong>Contraindicação:</strong> Isquemia miocárdica/mesentérica ativa.
+- <strong>DILUIÇÃO:</strong> 1 ampola (20 UI) + 100 mL SF 0,9%.
+- <strong>Dose:</strong> Fixa em 0,04 UI/min = <strong>12 mL/h na Bomba</strong>.
+  <em>*Não titular! Liga ou desliga.</em></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">3. Inotrópicos (Coração Fraco)</div>
+                <div class="rx-box" style="border-left: 4px solid var(--warning);"><strong>DOBUTAMINA</strong>
+- <strong>Indicação:</strong> IC Descompensada, Choque Cardiogênico (c/ boa PA).
+- <strong>Contraindicação:</strong> Hipotensão grave (PAS < 80) sem noradrenalina associada (ela vasodilata e derruba mais a PA!).
+- <strong>DILUIÇÃO:</strong> 1 ampola (250mg) + 230 mL SF 0,9% ou SG 5%. (Total 250mL).
+- <strong>Dose Inicial:</strong> 2,5 a 5 mcg/kg/min.
+  <em>*Vazão média (70kg): Iniciar 10 mL/h. Aumentar se persistir má perfusão/congestão.</em></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">4. Vasodilatadores (Emergência HAS)</div>
+                <div class="rx-box"><strong>NITROPRUSSIATO (Nipride)</strong> - <em>Potente/Arteriolar</em>
+- <strong>Indicação:</strong> Emergência Hipertensiva (AVC, Dissecção).
+- <strong>Contraindicação:</strong> HIC (aumenta PIC), Insuf. Hepática/Renal grave (intoxicação por cianeto), Gestante.
+- <strong>DILUIÇÃO:</strong> 1 amp (50mg) + 248 mL SG 5%. (Fotomproteger com capa preta!).
+- <strong>Dose:</strong> Iniciar 5 mL/h. Titular com cautela (derruba PA rápido).
+
+<strong>NITROGLICERINA (Tridil)</strong> - <em>Venoso/Coronariano</em>
+- <strong>Indicação:</strong> SCA (Infarto), Edema Agudo de Pulmão.
+- <strong>Contraindicação:</strong> Infarto de VD, uso de Viagra/Cialis.
+- <strong>DILUIÇÃO:</strong> 1 amp (50mg) + 240 mL SG 5% ou SF. (Frasco vidro ou plástico compatível).
+- <strong>Dose:</strong> Iniciar 5 mL/h. Titular a cada 5 min conforme dor/PA.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card red" data-key="sangue transfusao hemacias plaquetas hb anemia ptm choque hemorragico">
+        <div class="card-header bg-red" onclick="toggle(this)">HEMOTRANSFUSÃO & PTM (1:1:1)</div>
+        <div class="card-body">
+            
+            <div class="rx-section">
+                <div class="rx-header">1. Quando Transfundir (Gatilhos)</div>
+                <div class="rx-box"><strong>Hb < 7 g/dL:</strong> Indicado na maioria dos casos estáveis.
+<strong>Hb 7-8 g/dL:</strong> Considerar se cirurgia ortopédica/cardíaca ou sintomas.
+<strong>Hb < 8 g/dL:</strong> Se SCA/Infarto ou IC descompensada.
+<strong>Choque Hemorrágico:</strong> Transfusão guiada por clínica, não Hb!</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">2. Protocolo de Transfusão Maciça (PTM)</div>
+                <div class="flag flag-red">
+                    <strong>SCORE ABC (Avaliação de Consumo):</strong>
+                    1. FC > 120?
+                    2. PAS < 90?
+                    3. Trauma Penetrante?
+                    4. FAST Positivo?
+                    <br><em>*Se 2 ou mais positivos: Ativar PTM IMEDIATO!</em>
+                </div>
+                <div class="rx-box" style="border-left: 5px solid red;"><strong>PACOTE 1:1:1 (Equilíbrio):</strong>
+Solicitar ao Banco de Sangue de Urgência:
+- <strong>1</strong> Concentrado de Hemácias.
+- <strong>1</strong> Plasma Fresco Congelado.
+- <strong>1</strong> Concentrado de Plaquetas (ou 6 unidades random).
+<em>*Repetir ciclos até estancar sangramento.</em>
+<strong>Meta:</strong> Hb > 7-9, Plaq > 50k, Fibrinogênio > 150-200.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">3. Prescrição Prática (Rotina)</div>
+                <div class="rx-box"><strong>1. Concentrado de Hemácias ------- 1 Unidade</strong>
+   - Correr EV em: 2 horas (Se idoso/IC: 3-4h).
+   - Acesso: Jelco 18 ou 20 exclusivo (Não misturar drogas).
+   - Obs: Usar equipo com filtro de transfusão.
+
+<strong>Cuidados:</strong>
+- Medir SSVV (Temp/PA) antes, 15min e final.
+- Se febre/calafrio/dor lombar: <strong>PARAR IMEDIATAMENTE</strong> e hidratar.</div>
+            </div>
+        </div>
+    </div>
+
+<div class="card red" data-key="intoxicacao exogena overdose carvao ativado lavagem gastrica antidoto naloxona flumazenil atropina acetilcisteina paracetamol">
+        <div class="card-header bg-red" onclick="toggle(this)">INTOXICAÇÕES EXÓGENAS: MANEJO</div>
+        <div class="card-body">
+            
+            <div class="rx-section">
+                <div class="rx-header">1. Carvão Ativado (Quem se beneficia?)</div>
+                <div class="rx-box"><strong>INDICAÇÃO:</strong> Ingestão < 1-2h de substâncias adsorvíveis.
+<strong>Dose:</strong> 1 g/kg (Max 50g) diluído em água/suco.
+
+<strong>SUBSTÂNCIAS E NOMES COMUNS (Funciona bem):</strong>
+- <strong>Anticonvulsivantes:</strong> Carbamazepina (Tegretol), Fenobarbital (Gardenal), Valproato (Depakote).
+- <strong>Antidepressivos:</strong> Amitriptilina (Tryptanol), Nortriptilina.
+- <strong>Antipsicóticos:</strong> Quetiapina, Olanzapina, Risperidona.
+- <strong>Cardio:</strong> Propranolol, Digoxina, Diltiazem.
+- <strong>Outros:</strong> Teofilina, Dapsona.
+
+<strong>🚫 NÃO FUNCIONA (Inútil fazer):</strong>
+- Lítio (Carbolitium), Álcool/Etanol, Ferro (Sulfato Ferroso), Metais pesados, Cáusticos (Soda/Ácido).</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">2. Lavagem Gástrica (Indicação Restrita)</div>
+                <div class="rx-box"><strong>QUANDO FAZER?</strong>
+Apenas se ingestão <strong>POTENCIALMENTE LETAL</strong> ocorrida há <strong>< 1 hora</strong> e sem antídoto específico.
+<em>*Nunca fazer de rotina! Risco alto de broncoaspiração.</em>
+
+<strong>Cenários Possíveis (Chegou rápido):</strong>
+- Intoxicação maciça por Colchicina.
+- Dose letal de Bloqueador de Canal de Cálcio ou Beta-bloqueador.
+- Paraquat (Herbicida).
+- <em>*Se rebaixado: IOT Obrigatória ANTES da sonda.</em></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">3. Antídotos & Diluições</div>
+                <div class="rx-box"><strong>OPIOIDES (Morfina/Fentanil) -> NALOXONA</strong>
+- <strong>Apresentação:</strong> Ampola 0,4 mg/mL.
+- <strong>Diluição:</strong> Aspirar 1 ampola + 9 mL de AD (Total 10mL = 0,04 mg/mL).
+- <strong>Dose:</strong> Fazer 2 a 5 mL (0,08 - 0,2 mg) IV a cada 2 min.
+- <em>*Meta: Reverter bradipneia/apneia. Não precisa acordar total (risco de agitação/abstinência aguda).</em>
+
+<strong>BENZODIAZEPÍNICOS (Clona/Diazepam) -> FLUMAZENIL</strong>
+- <strong>Apresentação:</strong> Ampola 0,5 mg/5mL (Lanexat).
+- <strong>Dose:</strong> 0,2 mg (2 mL) IV em 15 seg. Repetir se necessário.
+- <strong>🚫 RISCO GRAVE:</strong> Convulsão intratável em usuários crônicos (dependência) ou intoxicação mista (Tricíclicos). <em>Não usar de rotina no coma a esclarecer.</em>
+
+<strong>ORGANOFOSFORADOS (Chumbinho) -> ATROPINA</strong>
+- <strong>Sinais:</strong> Miose puntiforme, "afogando no seco" (broncorreia), sudorese.
+- <strong>Dose:</strong> 1 a 5 mg IV em Bolus (Várias ampolas). Dobrar dose a cada 5 min se não melhorar.
+- <em>*Meta: "Atropinizar" (Secar secreção pulmonar). Pupila não serve de parâmetro inicial.</em>
+
+<strong>PARACETAMOL -> ACETILCISTEÍNA (NAC)</strong>
+- <strong>Indicação:</strong> Ingestão > 7,5g (adulto) ou 150mg/kg (ped) ou nível tóxico.
+- <strong>Ataque (Protocolo 21h):</strong> 150 mg/kg em 200mL SG 5% correr em 1 hora.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">4. Coma Alcoólico (Etanol)</div>
+                <div class="rx-box"><strong>REGRA DE OURO (Wernicke):</strong> Tiamina ANTES da Glicose.
+1. <strong>Tiamina (B1):</strong> 100 mg IV (Diluído em 100mL SF, correr em 15-30 min) ou IM.
+2. <strong>Glicose 50%:</strong> Se hipoglicemia.
+3. <strong>Hidratação:</strong> SF 0,9% 1000mL (Alcoólatras costumam estar desidratados e acidóticos).
+4. <strong>Antiemético:</strong> Ondansetrona 8mg (Evitar Plasil se rebaixado).</div>
+            </div>
+        </div>
+    </div>
+
+<div class="card red" data-key="cetoacidose dka cad ehh diabetes insulina regular hidratacao potassio bicarbonato">
+        <div class="card-header bg-red" onclick="toggle(this)">CETOACIDOSE (CAD) & EHH: PROTOCOLO</div>
+        <div class="card-body">
+            
+            <div class="rx-section">
+                <div class="rx-header">1. Critérios Diagnósticos</div>
+                <div class="rx-box"><strong>CAD (Cetoacidose):</strong>
+- Glicemia > 250 mg/dL.
+- pH < 7,30 e Bicarbonato < 18.
+- Cetonemia/Cetonúria positiva (Gap Aniônico > 10).
+
+<strong>EHH (Estado Hiperosmolar):</strong>
+- Glicemia > 600 mg/dL.
+- Osmolaridade > 320 mOsm/kg.
+- Alteração do nível de consciência (sem acidose grave).</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">2. Passo 1: Hidratação (Diferenças)</div>
+                <div class="flag flag-yellow">
+                    <strong>ATENÇÃO AO DÉFICIT DE VOLUME:</strong>
+                    <br><strong>CAD:</strong> Déficit de 3 a 5 Litros.
+                    <br><strong>EHH:</strong> Déficit MAIOR (8 a 12 Litros). Requer hidratação mais vigorosa e prolongada.
+                </div>
+                <div class="rx-box"><strong>1ª HORA (Igual para ambos):</strong>
+- SF 0,9% 1000 a 1500 mL (15-20 mL/kg) Correr Aberto.
+
+<strong>MANUTENÇÃO (2ª Hora em diante):</strong>
+Avaliar <strong>Na+ Corrigido</strong> (Na medido + 1,6 para cada 100mg de glicose acima de 100).
+- <strong>Na+ Alto ou Normal:</strong> Mudar para SF 0,45% (SF 0,9% + Água Destilada 1:1).
+- <strong>Na+ Baixo:</strong> Manter SF 0,9%.
+- <strong>Vazão:</strong> 250-500 mL/h.
+
+<em>*ATENÇÃO: Quando Glicemia < 200 (CAD) ou < 300 (EHH): Adicionar SG 5% na hidratação para evitar hipoglicemia e manter insulina ligada.</em></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">3. Passo 2: Potássio (K+)</div>
+                <div class="rx-box" style="border-left: 4px solid var(--warning);"><strong>REGRA DE OURO:</strong> Nunca ligue insulina se K < 3,3!
+
+<strong>CENÁRIO A: K+ < 3,3 (Hipocalemia)</strong>
+- <strong>NÃO INICIAR INSULINA.</strong>
+- Repor: 20-30 mEq K+/hora até K > 3,3.
+- <span class="dilution-info">Prescrição: 1 amp KCl 19,1% (10mL = 25mEq) em 500mL SF. Correr em 1h.</span>
+
+<strong>CENÁRIO B: K+ 3,3 a 5,2 (Alvo)</strong>
+- Iniciar Insulina + Repor K+ na manutenção.
+- Dose: 20-30 mEq de K+ em cada litro de soro.
+- <span class="dilution-info">Colocar 1 amp KCl 19,1% (25mEq) dentro de cada frasco de 1000mL da hidratação.</span>
+
+<strong>CENÁRIO C: K+ > 5,2</strong>
+- Iniciar Insulina. Não repor potássio. Dosar a cada 2h.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">4. Passo 3: Insulina Regular (Bomba)</div>
+                <div class="rx-box"><strong>PREPARO PADRÃO:</strong>
+50 UI Insulina Regular + 500 mL SF 0,9%.
+Concentração: <strong>0,1 UI/mL</strong>.
+
+<strong>DOSE:</strong>
+- <strong>Ataque (Opcional):</strong> 0,1 UI/kg EV direto.
+- <strong>Manutenção:</strong> 0,1 UI/kg/hora na Bomba.
+- Cálculo Vazão (70kg): <span class="calc-dose" data-factor="1">Calc</span> mL/h (= 0,1 UI/kg/h).
+
+<strong>META:</strong>
+- Queda da glicemia de 50-70 mg/dL por hora.
+- Se cair pouco: Dobrar vazão.
+- Se cair muito: Reduzir vazão pela metade.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">5. Bicarbonato (pH < 6,9)</div>
+                <div class="rx-box">Indicado APENAS se pH < 6,9 (Acidose extrema com disfunção cardíaca).
+<strong>Como fazer:</strong>
+- 100 mEq de Bicarbonato (Aprox. 100mL de Bic 8,4%).
+- Diluir em 400 mL de Água Destilada + 20mEq KCl.
+- Correr em 2 horas. Repetir gaso.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">6. Critérios de Compensação & Transição</div>
+                <div class="rx-box" style="border-left: 4px solid var(--success);"><strong>CRITÉRIOS DE RESOLUÇÃO (CAD):</strong>
+Glicemia < 200 mg/dL <strong>MAIS 2 dos seguintes:</strong>
+1. Bicarbonato ≥ 15.
+2. pH Venoso > 7,3.
+3. Anion Gap ≤ 12.
+
+<strong>TRANSIÇÃO (IV -> SC): O Pulo do Gato</strong>
+- Não desligue a bomba antes da hora!
+- Aplique a insulina basal SC (NPH ou Glargina) <strong>1 a 2 horas ANTES</strong> de desligar a bomba.
+- Dose Basal: 0,5 a 0,8 UI/kg/dia (Se virgem de tratamento).
+- Se já usava: Retomar dose habitual se boa aderência.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card red" data-key="dialise urgencia rim aeiou indicação">
+        <div class="card-header bg-red" onclick="toggle(this)">DIÁLISE DE URGÊNCIA (AEIOU)</div>
+        <div class="card-body">
+            <div class="flag flag-red">Acidose, Eletrólitos (K+), Intoxicação, Overload (Volume), Uremia.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+        </div>
+    </div>
+
+    <!-- ==============================================
+         CARDIOLOGIA (CARDIO)
+         ============================================== -->
+
+<div class="card cardio" data-key="iam sca infarto angina monab tenecteplase alteplase trombolise aas clopidogrel enoxaparina heart troponina">
+        <div class="card-header bg-red" onclick="toggle(this)">SCA / IAM: MANEJO COMPLETO</div>
+        <div class="card-body">
+            
+            <div class="rx-section">
+                <div class="rx-header">1. Diagnóstico & Risco</div>
+                <div class="rx-box"><strong>EXAMES:</strong> ECG (em 10 min), Troponina (Curva), CK-MB, Eletrólitos, Coagulograma, Função Renal, Hemograma.
+<em>*Raio-X de Tórax (descartar dissecção/pneumotórax) se estável.</em>
+
+<strong>ESCORE HEART (Dor Torácica no PS):</strong>
+<strong>H</strong>istória (Altamente suspeita +2), <strong>E</strong>CG (Depressão ST +2), <strong>A</strong>ge (>65 +2), <strong>R</strong>isk Factors (>3 +2), <strong>T</strong>roponina (>3x +2).
+<em>*0-3: Baixo Risco (Alta precoce?). 4-6: Intermediário. 7-10: Alto.</em></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">2. Medidas Iniciais (MONAB)</div>
+                <div class="rx-box"><strong>1. O2:</strong> APENAS se Sat < 90% ou desconforto respiratório. (Hiperóxia faz vasoconstrição coronariana!).
+
+<strong>2. AAS (Aspirina):</strong> 300 mg (3 cp) MASTIGADO.
+   - <em>*Para todos (salvo alergia ou sangramento ativo).</em>
+
+<strong>3. Nitrato (Vasodilatador):</strong>
+   - <strong>Isordil 5mg SL:</strong> Repetir até 3x se dor.
+   - <strong>Tridil (IV):</strong> Se dor persistente, HAS ou EAP. 
+     <span class="dilution-info">Diluição: 1 amp (10mL/50mg) + 240mL SF. Iniciar 5mL/h e titular.</span>
+   - <strong>🚫 CONTRAINDICADO SE:</strong> Uso de Sildenafil (Viagra) 24h ou Tadalafila 48h; Infarto de VD (Hipotensão); PAS < 90 mmHg.
+
+<strong>4. Morfina:</strong> 2 a 4 mg IV. <span class="dilution-info">Diluir ampola em 9mL AD. Fazer 2-4mL lento.</span>
+   - <em>*Indicação: Dor refratária a nitrato. 🚫 EVITAR SE: Infarto de VD, Hipotensão ou Rebaixamento.</em>
+
+<strong>5. Beta-Bloqueador (Oral):</strong> Metoprolol 50mg ou Carvedilol.
+   - Iniciar nas primeiras 24h se estável. <strong>NÃO FAZER IV</strong>.
+   - <strong>🚫 CI:</strong> FC < 60, PAS < 100, Bloqueio AV, Sinais de Choque ou Broncoespasmo ativo.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">3. Segundo Antiagregante (Escolha 1)</div>
+                <div class="rx-box"><strong>CLOPIDOGREL 75mg (Padrão SUS/Lise):</strong>
+- <strong>Vai p/ CATE (Angioplastia):</strong> Ataque 600 mg (8 cp).
+- <strong>Vai Trombolisar (< 75 anos):</strong> Ataque 300 mg (4 cp).
+- <strong>Vai Trombolisar (> 75 anos):</strong> SEM ATAQUE. Apenas 75 mg (1 cp).
+
+<strong>TICAGRELOR / PRASUGREL (Potentes):</strong>
+- <em>*Perguntar à regulação se o destino aceita/tem disponível.</em>
+- <strong>Ticagrelor:</strong> Ataque 180mg. (Nunca usar se vai Trombolisar).
+- <strong>Prasugrel:</strong> Ataque 60mg. (🚫 CI: AVC prévio, >75 anos ou <60kg).</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">4. Anticoagulação (Enoxaparina)</div>
+                <div class="rx-box"><strong>ENOXAPARINA (Clexane):</strong>
+1. <strong>Bolus IV (30mg):</strong> <span class="dilution-info">Fazer direto IV apenas se < 75 anos e for Trombolisar.</span>
+2. <strong>Dose SC (Terapêutica):</strong> 1 mg/kg de 12/12h.
+   - Dose p/ peso: <span class="calc-dose" data-factor="1">Calc</span> mg SC.
+
+<strong>AJUSTES OBRIGATÓRIOS:</strong>
+- <strong>Idoso > 75 anos:</strong> NÃO FAZ BOLUS IV. Dose SC muda para 0,75 mg/kg 12/12h.
+- <strong>Renal (ClCr < 30):</strong> 1 mg/kg 1x ao dia.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">5. Trombólise (Se supra e CATE > 120min)</div>
+                <div class="rx-box" style="border-left: 4px solid var(--danger);"><strong>CONTRAINDICAÇÕES ABSOLUTAS:</strong>
+Sangramento ativo, AVCi < 3 meses, AVC Hemorrágico prévio (sempre), Dissecção de Aorta, TCE grave recente, Tumor intracraniano.
+
+<strong>OPÇÃO A: TENECTEPLASE (TNK) - Preferencial</strong>
+- Bolus Único IV em 5-10 seg. (Fácil uso).
+- < 60kg: 30mg | 60-70kg: 35mg | 70-80kg: 40mg
+- 80-90kg: 45mg | >90kg: 50mg.
+
+<strong>OPÇÃO B: ALTEPLASE (rt-PA) - Acelerado (90 min)</strong>
+- Dose Max Total: 100mg.
+1. <strong>Bolus:</strong> 15 mg IV.
+2. <strong>Infusão 30 min:</strong> 0,75 mg/kg (Max 50mg).
+3. <strong>Infusão 60 min:</strong> 0,50 mg/kg (Max 35mg).
+
+<strong>CRITÉRIOS DE REPERFUSÃO (60-90 min pós):</strong>
+1. Melhora da dor.
+2. Redução do Supra ST > 50%.
+3. Arritmias de reperfusão (RIVA) - Não tratar!
+<em>*Se não reperfundir: CATE de Resgate urgente.</em></div>
+            </div>
+        </div>
+    </div>
+
+<div class="card cardio" data-key="taquiarritmia tsv fa flutter tv torsades adenosina amiodarona metoprolol anticoagulante chads hasbled">
+        <div class="card-header bg-red" onclick="toggle(this)">TAQUIARRITMIAS (COMPLETO)</div>
+        <div class="card-body">
+            
+            <div class="rx-section">
+                <div class="rx-header">1. Critérios de Instabilidade</div>
+                <div class="flag flag-red">
+                    <strong>5 SINAIS (Cardioversão Elétrica Imediata):</strong>
+                    1. <strong>H</strong>ipotensão (Choque).
+                    2. <strong>A</strong>lteração do nível de consciência.
+                    3. <strong>S</strong>inais de Insuficiência Cardíaca (EAP).
+                    4. <strong>D</strong>or torácica isquêmica.
+                    5. <strong>S</strong>íncope.
+                    <em>*Se presente: Sedação + CVE Sincronizada.</em>
+                </div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">2. Taqui Supraventricular (QRS Estreito Regular)</div>
+                <div class="rx-box"><strong>INSTÁVEL:</strong> CVE Sincronizada 50-100J.
+
+<strong>ESTÁVEL (Passo a passo):</strong>
+1. <strong>Manobra Vagal:</strong> Valsalva Modificada (Seringa + Elevação pernas).
+2. <strong>Adenosina (1ª escolha):</strong> 6mg Bolus rápido + Flush 20mL.
+   - <em>Falhou?</em> Repetir dose 12mg.
+3. <strong>Verificação:</strong> Se não reverter, considerar Flutter ou TA.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">3. Flutter Atrial (Dentes de Serra)</div>
+                <div class="rx-box"><strong>INSTÁVEL:</strong> CVE Sincronizada 50-100J.
+
+<strong>ESTÁVEL:</strong>
+- <strong>Controle de Frequência:</strong> Betabloqueador ou Bloq. Canal de Cálcio.
+- <strong>Cardioversão Eletiva?</strong>
+  - < 48h de duração: Pode cardioverter (Elétrica ou Amiodarona).
+  - > 48h ou desconhecido: <strong>NÃO CARDIOVERTER</strong> sem anticoagulação plena por 3 semanas ou ECO Transesofágico (Risco de AVC).</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">4. Fibrilação Atrial (FA)</div>
+                <div class="flag flag-blue">
+                    <strong>CLASSIFICAÇÃO:</strong> Paroxística (<7d), Persistente (>7d), Longa Duração (>1 ano), Permanente (Aceita).
+                    <br><strong>INSTÁVEL:</strong> CVE Sincronizada 120-200J.
+                </div>
+                
+                <div class="rx-box"><strong>ESTÁVEL: VIA "ABC" (Diretriz Atualizada):</strong>
+<strong>A (Anticoagulation):</strong> Prevenir AVC. (Ver CHA2DS2-VASc).
+<strong>B (Better Symptom Control):</strong> Controle de Frequência ou Ritmo.
+<strong>C (Comorbidities):</strong> Tratar HAS, DM, Obesidade, Apneia.
+
+<strong>PRESCRIÇÃO (Controle de Frequência):</strong>
+- <strong>Metoprolol (Selozok):</strong> 25-100mg/dia. (EV: 5mg lento se agudo).
+- <strong>Diltiazem:</strong> Se contraindicação a Beta-bloq (ex: Asma). *Não usar em ICFER.
+- <strong>Digoxina:</strong> 0,125-0,25mg (Útil em ICFER ou sedentarismo).
+- <strong>Amiodarona:</strong> 100-200mg/dia (Apenas se falha dos anteriores ou estratégia de ritmo).</div>
+
+                <div class="rx-box"><strong>ESCORES DE RISCO:</strong>
+<strong>CHA2DS2-VASc (Anticoagular se Homem ≥1 / Mulher ≥2):</strong>
+- <strong>C</strong> (IC) +1 | <strong>H</strong> (HAS) +1 | <strong>A2</strong> (Idade ≥75) +2
+- <strong>D</strong> (Diabetes) +1 | <strong>S2</strong> (AVC/AIT) +2 | <strong>V</strong> (D. Vascular) +1
+- <strong>A</strong> (Idade 65-74) +1 | <strong>Sc</strong> (Sexo Fem) +1
+
+<strong>HAS-BLED (Risco Sangramento ≥3):</strong>
+- HAS (+1), Renal/Hepática (+1 ou +2), AVC (+1), Sangramento prévio (+1), INR instável (+1), Idoso >65 (+1), Drogas/Álcool (+1 ou +2).</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">5. TV Monomórfica e Torsades</div>
+                <div class="rx-box"><strong>TV COM PULSO (Estável):</strong>
+- <strong>Amiodarona:</strong> 150mg + 100mL SG5% em 10 min.
+  - Manutenção: 1mg/min (6h) -> 0,5mg/min (18h).
+- <strong>Instável:</strong> CVE 100J.
+
+<strong>TORSADES DE POINTES (Polimórfica):</strong>
+- <strong>Causa:</strong> QT Longo, HipoK, HipoMg.
+- <strong>Conduta (Mesmo com pulso):</strong>
+  1. <strong>Sulfato de Magnésio:</strong> 2g IV diluído em 10-20mL (Bolus lento).
+  2. Desfibrilação (Choque não sincronizado) se instável/PCR.
+  3. Corrigir K+ e suspender drogas que aumentam QT.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card cardio" data-key="ic insuficiencia cardiaca lasix enalapril carvedilol espironolactona dapagliflozina">
+        <div class="card-header bg-blue" onclick="toggle(this)">IC: MANEJO & RECEITA</div>
+        <div class="card-body">
+            <div class="rx-section">
+                <div class="rx-header">Descompensada (Perfil C - Frio/Úmido)</div>
+                <div class="rx-box"><strong>Dobutamina:</strong> 2,5 a 20 mcg/kg/min.
+<strong>Furosemida:</strong> Com cautela após estabilizar PA.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+            <div class="rx-section">
+                <div class="rx-header">Ambulatorial (Receita Quádrupla)</div>
+                <div class="rx-box">1. Enalapril/Losartana.
+2. Carvedilol (Alvo 25mg 12/12h).
+3. Espironolactona 25mg.
+4. Dapagliflozina 10mg.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card cardio" data-key="crise hipertensiva urgencia captopril clonidina nifedipina">
+        <div class="card-header bg-blue" onclick="toggle(this)">URGÊNCIAS HIPERTENSIVAS (ORAIS)</div>
+        <div class="card-body">
+            <div class="rx-box"><strong>Captopril 25mg:</strong> VO/SL.
+<strong>Clonidina 0,1mg:</strong> Ação central (bom p/ ansiosos).
+<em>*Não usar Nifedipina SL (Risco AVC).</em><button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+        </div>
+    </div>
+
+    <div class="card cardio" data-key="sincope desmaio pre-sincope hipotensao ortostatica san francisco">
+        <div class="card-header bg-blue" onclick="toggle(this)">SÍNCOPE & PRÉ-SÍNCOPE</div>
+        <div class="card-body">
+            <div class="flag flag-red"><strong>RED FLAGS (CHESS):</strong> CHF (IC), Hematócrito <30, ECG alterado, Shortness of breath, Systolic BP <90.</div>
+            <div class="rx-box">Investigação PS: ECG, HGT, Beta-HCG, PA ortostática (queda >20/10).<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+        </div>
+    </div>
+
+    <div class="card cardio" data-key="bradiarritmia bav atropina marcapasso dopamina adrenalina bloqueio atrioventricular">
+        <div class="card-header bg-red" onclick="toggle(this)">BRADIARRITMIAS & MARCAPASSO</div>
+        <div class="card-body">
+            
+            <div class="rx-section">
+                <div class="rx-header">1. Critérios de Instabilidade</div>
+                <div class="flag flag-red">
+                    <strong>SINAIS DE ALARME (Bradicardia Sintomática):</strong>
+                    1. <strong>H</strong>ipotensão / Choque.
+                    2. <strong>A</strong>lteração mental aguda.
+                    3. <strong>S</strong>inais de IC (Congestão).
+                    4. <strong>D</strong>or torácica isquêmica.
+                    5. <strong>S</strong>íncope.
+                    <em>*Conduta: Atropina (se não for BAV de alto grau) -> Marcapasso ou Drogas.</em>
+                </div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">2. Benignas (Sinusal, BAV 1º, Mobitz I)</div>
+                <div class="rx-box"><strong>DEFINIÇÃO:</strong>
+- <strong>BAV 1º:</strong> PR longo (>200ms) fixo. Toda P conduz.
+- <strong>Mobitz I (Wenckebach):</strong> PR alarga progressivamente até falhar um QRS.
+
+<strong>CONDUTA (Se Sintomático/Instável):</strong>
+1. <strong>ATROPINA 1 mg (Bolus IV):</strong>
+   - Repetir a cada 3-5 min.
+   - <strong>Dose Máxima:</strong> 3 mg (3 ampolas).
+   - <em>*Geralmente respondem bem. Se falhar: Marcapasso.</em></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">3. Malignas (Mobitz II e BAVT)</div>
+                <div class="rx-box" style="border-left: 4px solid var(--danger);"><strong>DEFINIÇÃO:</strong>
+- <strong>Mobitz II:</strong> PR fixo, mas QRS falha subitamente. (Risco de assistolia).
+- <strong>BAVT (3º Grau):</strong> Dissociação total (P bate num ritmo, QRS noutro).
+
+<strong>CONDUTA IMEDIATA:</strong>
+- <strong>ATROPINA?</strong> <strong>NÃO CONFIAR!</strong> (Geralmente ineficaz em bloqueios infra-hissianos e pode causar bradi paradoxal).
+- <strong>MARCAPASSO TRANSCUTÂNEO (PM):</strong> Instalar imediatamente.
+- <strong>Enquanto aguarda o PM (ou se falhar):</strong> Iniciar Infusão de Adrenalina ou Dopamina (Cronotrópicos).
+
+<strong>PRESCRIÇÃO DE INFUSÃO (Cronotrópicos):</strong>
+1. <strong>ADRENALINA (2 a 10 mcg/min):</strong>
+   - Diluição: 1 mg (1 amp) + 250 mL de SF. (Conc: 4 mcg/mL).
+   - Iniciar com <strong>30 mL/h</strong> e titular.
+
+2. <strong>DOPAMINA (5 a 20 mcg/kg/min):</strong>
+   - Diluição: 5 amp (250mg) + 200 mL SF. (Total 250mL = 1000 mcg/mL).
+   - Dose (70kg): Iniciar <strong>20 mL/h</strong> e titular.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">4. Marcapasso Transcutâneo (Como ligar)</div>
+                <div class="rx-box"><strong>PASSO A PASSO:</strong>
+1. <strong>Pads:</strong> Colocar as pás adesivas (Anterior/Posterior é melhor que Apex/Esterno).
+2. <strong>Modo:</strong> Selecionar "Pacer" ou "Marcapasso".
+3. <strong>Frequência:</strong> Ajustar para <strong>60 a 70 bpm</strong>.
+4. <strong>Corrente (Output/mA):</strong> Começar do zero e subir progressivamente.
+5. <strong>Captura Elétrica:</strong> Identificar espícula seguida de QRS largo em todos os batimentos.
+6. <strong>Captura Mecânica:</strong> Checar pulso FEMORAL (direito). <em>*Pulso carotídeo pode ser espasmo muscular.</em>
+7. <strong>Margem de Segurança:</strong> Subir + 2 a 5 mA acima do limiar de captura.
+
+<strong>⚠️ IMPORTANTE: Analgesia/Sedação!</strong>
+Choque dói muito. Se PA permitir:
+- Fentanil 50-100mcg ou Morfina.
+- Etomidato 0,1mg/kg ou Midazolam fracionado (cuidado com PA).</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==============================================
+         NEUROLOGIA (NEURO)
+         ============================================== -->
+
+<div class="card neuro" data-key="avc derrame isquemico hemorragico alteplase trombolise hsa hip tvc manitol">
+        <div class="card-header bg-red" onclick="toggle(this)">AVC: ISQUÊMICO, HEMORRÁGICO & TVC</div>
+        <div class="card-body">
+            
+            <div class="rx-section">
+                <div class="rx-header">1. AVC Isquêmico (AVCi)</div>
+                <div class="rx-box"><strong>HIPERTENSÃO PERMISSIVA:</strong>
+- <strong>Não vai lisar:</strong> Tratar só se PA > 220x120 mmHg.
+- <strong>Vai lisar:</strong> Alvo PA < 185x110 mmHg.
+- <em>Drogas (SUS):</em> Nitroprussiato (Nipride) em BIC. (Esmolol ou Labetalol se disponível).
+
+<strong>TROMBÓLISE (Alteplase):</strong>
+- <strong>Janela:</strong> Até 4,5 horas do ictus.
+- <strong>Dose Total (0,9 mg/kg):</strong> <span class="calc-dose" data-factor="0.9" data-abs-max="90">Calc</span> mg.
+  1. Bolus (10%): <span class="calc-dose" data-factor="0.09" data-abs-max="9">Calc</span> mg (1 min).
+  2. Infusão (90%): <span class="calc-dose" data-factor="0.81" data-abs-max="81">Calc</span> mg (1 hora).
+- <strong>Contraindicações:</strong> Sangramento, TCE < 3m, Cirurgia < 14d, Plaq < 100k, INR > 1.7, NOACs < 48h.
+
+<strong>INTERNAMENTO (Enquanto aguarda):</strong>
+- AAS 300mg + Estatina (Se não fez lise. Se fez, aguardar 24h).
+- Cabeceira 0º (Reto) se instável/hipoperfusão, ou 30º se risco broncoaspiração.
+- Controle: HGT (tratar hipo/hiper), Tax (< 37,5), SatO2 > 94%.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">2. AVCh - HSA (Aneurisma)</div>
+                <div class="rx-box"><strong>CLÍNICA:</strong> Cefaleia súbita explosiva ("Thunderclap"). Rigidez de nuca.
+<strong>DIAGNÓSTICO:</strong> TC de Crânio. Se normal e alta suspeita -> Punção Lombar (Xantocromia).
+<strong>CLASSIFICAÇÃO (Hunt-Hess):</strong> 1 (Leve) a 5 (Coma).
+
+<strong>CONDUTA:</strong>
+1. <strong>Alvo PA:</strong> Sistólica 140-160 mmHg (Evita ressangramento mantendo perfusão).
+2. <strong>Neuroproteção:</strong> Nimodipino 60mg 4/4h VO/SNG (Previne vasoespasmo).
+3. Cabeceira 30º, Analgesia otimizada, Laxativos (evitar Valsalva).</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">3. AVCh - HIP (Hipertensivo)</div>
+                <div class="rx-box"><strong>ALVOS:</strong>
+- <strong>PA Sistólica:</strong> Reduzir para < 140 mmHg (Seguro e reduz expansão do hematoma).
+- <strong>Neuro:</strong> PPC > 70 e PIC < 20.
+- <em>*Sem monitor de PIC (Baixa complexidade):</em> Vigiar <strong>Tríade de Cushing</strong> (HAS + Bradi + Irregularidade Resp) e Anisocoria. Se presentes = HIC Grave/Herniação.
+
+<strong>MEDIDAS PARA HIC (Se sinais de herniação):</strong>
+1. <strong>Cabeceira elevada 30º</strong> + Cabeça centrada (facilita retorno venoso).
+2. <strong>Osmoterapia:</strong> Manitol 20% (0,5 a 1 g/kg) ou Salina 3%.
+3. <strong>Hiperventilação:</strong> Transitória (PCO2 30-35 mmHg) apenas se herniação iminente (ponte p/ cirurgia).
+4. <strong>Sedação:</strong> Propofol ou Midazolam (Evitar agitação/tosse). Analgesia (Fentanil).
+5. <strong>Refratário:</strong> Barbitúricos/Tiopental (Induzir coma - UTI).</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">4. Reversão & TVC</div>
+                <div class="rx-box"><strong>REVERSÃO DE ANTICOAGULANTES (Hemorragia):</strong>
+- <strong>Varfarina:</strong> Vitamina K 10mg IV lento + Complexo Protrombínico (Beriplex) ou Plasma Fresco.
+- <strong>Heparina:</strong> Protamina (1mg p/ cada 100UI).
+- <strong>Dabigatrana:</strong> Idarucizumab (Praxbind).
+
+<strong>TROMBOSE VENOSA CEREBRAL (TVC):</strong>
+- <em>Suspeita:</em> Mulher jovem, ACO, Puerpério, Cefaleia progressiva, Convulsão, Déficit focal.
+- <strong>Conduta:</strong> Anticoagulação Plena (Heparina/Enoxa) <strong>MESMO se houver sangramento</strong> na TC (o infarto venoso sangra por congestão, precisa "destupir" a veia).</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card trauma" data-key="tce trauma craniano glasgow pupilas manitol pic hipertensao intracraniana">
+        <div class="card-header bg-gray" onclick="toggle(this)">TCE & HIC</div>
+        <div class="card-body">
+            <div class="flag flag-red"><strong>TRÍADE DE CUSHING:</strong> HAS + Bradi + Irregularidade Resp.</div>
+            <div class="rx-box"><strong>Medidas:</strong> Cabeceira 30º, O2, Sedação.
+<strong>Osmoterapia (Se herniação):</strong> Manitol 20% (0,5-1g/kg) ou Salina 3%.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+        </div>
+    </div>
+
+    <div class="card neuro" data-key="convulsao crise epileptica status epilepticus diazepam fenitoina hidantal">
+        <div class="card-header bg-red" onclick="toggle(this)">CRISE CONVULSIVA</div>
+        <div class="card-body">
+            <div class="rx-box"><strong>1. Diazepam:</strong> 10mg EV.
+<strong>2. Fenitoína (Ataque):</strong> 20 mg/kg em SF.
+<strong>3. IOT + Sedação Contínua:</strong> Se refratário.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+        </div>
+    </div>
+
+    <div class="card neuro" data-key="cefaleia enxaqueca dor cabeca vertigem labirintite">
+        <div class="card-header bg-green" onclick="toggle(this)">NEURO FAST-TRACK</div>
+        <div class="card-body">
+            <div class="rx-box"><strong>Enxaqueca:</strong> Dipirona 1g + Plasil 10mg + Dexa 10mg EV.
+<strong>Vertigem:</strong> Dramin B6 DL 1 amp EV lento.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+        </div>
+    </div>
+
+    <!-- ==============================================
+         RESPIRATÓRIO (RESP)
+         ============================================== -->
+
+    <div class="card resp" data-key="asma crise broncoespasmo aerolin salbutamol berotec atrovent prednisona">
+        <div class="card-header bg-yellow" onclick="toggle(this)">1. ASMA (CRISE AGUDA)</div>
+        <div class="card-body">
+            <div class="flag flag-red">
+                <strong>GRAVIDADE:</strong> Fala frases completas? (Leve) / Fala entrecortada? (Moderada) / Silêncio Auscultatório? (Grave/PCR Iminente).
+                <br><em>*Saturação alvo: 93-98% (Não hiperoxigenar demais).</em>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">1. Broncodilatador (Preferência: Spray + Espaçador)</div>
+                
+                <div class="rx-box" style="border-left: 4px solid var(--primary);"><strong>OPÇÃO 1: SALBUTAMOL SPRAY (Aerolin) 100mcg</strong>
+<span class="dilution-info">Via Espaçador (Mais eficaz e menor risco de contágio viral)</span>
+- <strong>Dose Ataque (Adulto/Criança):</strong> 4 a 10 jatos.
+- <strong>Frequência:</strong> A cada 20 minutos na 1ª hora (3 ciclos).
+- <strong>Técnica:</strong> Agitar, acoplar, 1 jato por vez, 4 respirações leves p/ cada jato.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+
+                <div class="rx-box"><strong>OPÇÃO 2: NEBULIZAÇÃO (Berotec + Atrovent)</strong>
+<span class="dilution-info">Alternativa se não houver spray/espaçador.</span>
+1. <strong>Fenoterol (Berotec):</strong> 10-20 gotas (Ad) | 1 gt/3kg (Ped).
+2. <strong>Ipratrópio (Atrovent):</strong> 40 gotas (Ad) | 20 gotas (Ped).
+3. <strong>Soro Fisiológico:</strong> 3 a 5 mL.
+<em>*Repetir a cada 20 min na 1ª hora.</em><button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+                
+                <div class="rx-box"><strong>CORTICOIDE SISTÊMICO (Iniciar na 1ª hora):</strong>
+- <strong>Prednisona (VO):</strong> 40 a 60mg (Adulto) ou 1-2mg/kg (Criança).
+- <strong>Hidrocortisona (IV - Se grave/Vômitos):</strong> 200 a 300mg (Ad) ou 5-10mg/kg (Ped).<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">2. Asma Grave / Refratária</div>
+                <div class="rx-box">- <strong>Sulfato de Magnésio 10% ou 50%:</strong> 2g IV em 20 min (Broncodilatador muscular).
+- <strong>Adrenalina IM (Se anafilaxia/parada iminente):</strong> 0,3 a 0,5mg.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">3. Receita de Alta</div>
+                <div class="rx-box"><strong>1. Prednisona 20mg ----------------------- 1 caixa</strong>
+   - Adulto: Tomar 2 comprimidos (40mg) pela manhã por 5 dias.
+   - Criança: Calcular 1mg/kg/dia (Max 40mg) por 3 a 5 dias.
+
+<strong>2. Sulfato de Salbutamol 100mcg (Spray) ---- 1 frasco</strong>
+   - Aplicar 2 a 4 jatos via espaçador a cada 4 ou 6 horas se cansaço/chiado.
+
+<strong>3. (Manutenção):</strong>
+   - Se paciente já usa corticoide inalatório (Clenil/Budesonida), orientar MANTER ou AUMENTAR a dose.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card resp" data-key="dpoc enfisema exacerbacao prednisona azitromicina berotec salbutamol aerolin tratamento">
+        <div class="card-header bg-yellow" onclick="toggle(this)">2. DPOC EXACERBADO</div>
+        <div class="card-body">
+            <div class="flag flag-yellow">
+                <strong>DEFINIÇÃO (Anthonisen):</strong>
+                Piora da dispneia, Aumento do volume do escarro, Piora da purulência (Pus).
+                <em>*Se Pus presente: Indicado Antibiótico.</em>
+                <br><strong>Alvo SatO2:</strong> 88% a 92% (Risco de retenção de CO2).
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">1. No Plantão (Broncodilatadores)</div>
+                
+                <div class="rx-box" style="border-left: 4px solid var(--primary);"><strong>OPÇÃO 1: SALBUTAMOL SPRAY (Via Espaçador)</strong>
+<span class="dilution-info">Preferência: Eficácia superior e menor risco de contágio.</span>
+- <strong>Salbutamol 100mcg:</strong> 4 a 8 jatos.
+- <strong>Ipratrópio (Atrovent) 20mcg:</strong> 2 a 4 jatos (Ideal associar).
+- <em>*Fazer a cada 20 min na 1ª hora (3 ciclos).</em><button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+
+                <div class="rx-box"><strong>OPÇÃO 2: NEBULIZAÇÃO (Berotec + Atrovent)</strong>
+1. <strong>Fenoterol (Berotec):</strong> 10 a 20 gotas.
+2. <strong>Ipratrópio (Atrovent):</strong> 40 gotas (Fundamental no DPOC).
+3. <strong>Soro Fisiológico:</strong> 3 a 5 mL.
+<em>*Repetir a cada 20 min na 1ª hora.</em><button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+
+                <div class="rx-box"><strong>ADJUVANTES (Sistêmicos):</strong>
+- <strong>Corticoide:</strong> Prednisona 40mg VO (Preferencial) ou Hidrocortisona 100mg IV.
+- <strong>Antibiótico:</strong> Se catarro purulento (Azitro/Amox-Clav).
+- <strong>VNI (BIPAP):</strong> Se acidose respiratória (pH < 7.35) ou fadiga.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">2. Receita de Alta (Exacerbação)</div>
+                <div class="rx-box"><strong>1. Prednisona 20mg ----------------------- 1 caixa</strong>
+   USO ORAL. Tomar 2 comprimidos (40mg) 1 vez ao dia por 5 dias.
+
+<strong>2. Azitromicina 500mg ---------------------- 1 caixa</strong>
+   USO ORAL. Tomar 1 comprimido ao dia por 5 dias.
+   <em>*Se houver indicação (escarro purulento).</em><button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">3. Recém-Diagnosticado (1ª Prescrição)</div>
+                <div class="rx-box" style="border-left: 4px solid var(--success);"><strong>MANUTENÇÃO INICIAL (Se virgem de tratamento):</strong>
+
+<strong>1. Sulfato de Salbutamol 100mcg (Spray) ---- 1 frasco</strong>
+   USO INALATÓRIO. Aplicar 2 jatos via espaçador se falta de ar/cansaço (SOS).
+
+<strong>2. Encaminhamento para Pneumologia/UBS</strong>
+   <em>*Solicitar avaliação para iniciar LAMA/LABA (Spiriva/Alenia).</em><button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card resp" data-key="pneumonia pac pulmao infeccao amoxicilina azitromicina levofloxacino ceftriaxona">
+        <div class="card-header bg-green" onclick="toggle(this)">3. PNEUMONIA (PAC): MANEJO & PRESCRIÇÃO</div>
+        <div class="card-body">
+            <div class="flag flag-yellow">
+                <strong>ESCORE CRB-65 (Gravidade):</strong>
+                <strong>C</strong>onfusão, <strong>R</strong>esp > 30, <strong>B</strong>aixa PA (<90x60), > <strong>65</strong> anos.
+                <br>0 pts: Tratamento em Casa. | 1-2 pts: Considerar Internação. | 3-4 pts: Internação Urgente (UTI?).
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">1. No Plantão (Estabilização)</div>
+                <div class="rx-box"><strong>1. Suporte:</strong>
+- O2 se Sat < 92%.
+- Hidratação Venosa (se desidratado/taquicárdico).
+- Analgesia (Dipirona 1g EV).
+
+<strong>2. Antibiótico (1ª Dose no PA):</strong>
+- <strong>Opção EV (Internação/Observação):</strong> Ceftriaxona 1g a 2g EV.
+- <em>*Se suspeita de germe atípico/grave: Associar Azitromicina 500mg VO/EV.</em></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">2. Decisão do Antibiótico (Alta)</div>
+                
+                <div class="rx-box" style="border-left: 4px solid var(--success);"><strong>HÍGIDO (Sem comorbidades, < 65 anos):</strong>
+<strong>1. Amoxicilina 500mg:</strong> 1 cp de 8/8h por 7 dias.
+- <em>Alternativa (Alérgicos): Azitromicina 500mg (1x/d por 5 dias).</em></div>
+
+                <div class="rx-box" style="border-left: 4px solid var(--warning);"><strong>COMORBIDADES (DM, DPOC, Renal, Cardiopata):</strong>
+<strong>1. Amoxicilina + Clavulanato (875/125mg):</strong> 1 cp 12/12h por 7 dias.
+<strong>PLUS:</strong> Azitromicina 500mg (1x/dia por 5 dias).
+- <em>Alternativa Monoterapia: Levofloxacino 750mg (1x/dia 5-7 dias).</em></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">3. Receita de Alta (Modelo)</div>
+                <div class="rx-box"><strong>1. Amoxicilina 500mg ----------------------- 1 caixa</strong>
+   Tomar 1 comprimido de 8 em 8 horas por 7 dias.
+
+<strong>2. Dipirona 500mg/1g ----------------------- 1 caixa</strong>
+   Tomar 1 comprimido de 6 em 6 horas se febre ou dor.
+
+<strong>3. Orientação:</strong> Retornar se falta de ar ou persistência da febre > 72h.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card resp" data-key="resfriado ivas tosse coriza loratadina lavagem nasal dipirona paracetamol ibuprofeno">
+        <div class="card-header bg-green" onclick="toggle(this)">4. RESFRIADO COMUM (IVAS)</div>
+        <div class="card-body">
+            <div class="flag flag-blue">
+                <strong>DIAGNÓSTICO:</strong> Coriza, obstrução, espirros, febre baixa. Autolimitado (3-7 dias).
+                <br><em>*Não usar antibiótico!</em>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">Adulto (Sintomáticos)</div>
+                <div class="rx-box"><strong>1. Lavagem Nasal:</strong> SF 0,9% abundante.
+<strong>2. Dipirona 500mg/1g:</strong> 6/6h se dor/febre.
+<strong>3. Loratadina 10mg:</strong> 1x ao dia (ajuda na coriza).
+<strong>4. Xaropes (Opcional):</strong> Ambroxol ou Acetilcisteína (Expectorantes).</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">Pediatria (Calculadora de Doses)</div>
+                <div class="rx-box" style="border-left: 4px solid var(--primary);"><strong>Dipirona Gotas (500mg/mL):</strong>
+Dose (1 gota/kg): <span class="calc-dose" data-factor="1" data-type="gotas">Calc</span> gotas de 6/6h.
+
+<strong>Paracetamol Gotas (200mg/mL):</strong>
+Dose (1 gota/kg): <span class="calc-dose" data-factor="1" data-type="gotas">Calc</span> gotas de 6/6h.
+
+<strong>Ibuprofeno Gotas (100mg/mL):</strong>
+Dose (1 gota/2kg): <span class="calc-dose" data-factor="0.5" data-type="gotas">Calc</span> gotas de 8/8h.
+<em>*Susp. 50mg/mL (1 gota/kg): <span class="calc-dose" data-factor="1" data-type="gotas">Calc</span> gotas.</em>
+
+<strong>Lavagem Nasal:</strong> Seringa com SF 0,9% (2 a 5 mL por narina) antes das mamadas/refeições.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card resp" data-key="faringite amigdalite garganta benzetacil amoxicilina azitromicina">
+        <div class="card-header bg-green" onclick="toggle(this)">5. FARINGOAMIGDALITE (BACTERIANA)</div>
+        <div class="card-body">
+            <div class="flag flag-yellow">
+                <strong>CENTOR (Sugere Bacteriana):</strong> Febre > 38ºC, Sem tosse, Adenopatia, Exsudato (pus).
+                <br><em>Viral: Apenas sintomáticos (Ver Resfriado).</em>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">Opção 1: Benzetacil (Dose Única)</div>
+                <div class="rx-box"><span class="dilution-info">IM Profundo. Mais eficaz e garante adesão.</span>
+- <strong>Adulto (> 27kg):</strong> 1.200.000 UI.
+- <strong>Criança (< 27kg):</strong> 600.000 UI.
+- <span class="calc-dose" data-min="600000" data-max="1200000">Calc</span> UI indicada pelo peso atual.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">Opção 2: Amoxicilina (Oral 10 dias)</div>
+                <div class="rx-box"><strong>ADULTO:</strong> 500mg de 8/8h.
+
+<strong>PEDIATRIA (Suspensão 250mg/5mL):</strong>
+Dose Alvo: 50 mg/kg/dia.
+Posologia: Dar <strong><span class="calc-dose" data-factor="0.33">Calc</span> mL</strong> de 8 em 8 horas.
+<em>*Receitar frascos suficientes para 10 dias!</em></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">Alérgicos (Azitromicina 5 dias)</div>
+                <div class="rx-box"><strong>ADULTO:</strong> 500mg 1x ao dia.
+<strong>PEDIATRIA (Susp 200mg/5mL):</strong>
+Dose Alvo: 10 mg/kg/dia.
+Posologia: Dar <strong><span class="calc-dose" data-factor="0.25">Calc</span> mL</strong> 1 vez ao dia.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card resp" data-key="sinusite rinossinusite amoxicilina clavulanato corticoide nasal">
+        <div class="card-header bg-green" onclick="toggle(this)">6. RINOSSINUSITE BACTERIANA</div>
+        <div class="card-body">
+            <div class="flag flag-red">
+                <strong>QUANDO TRATAR?</strong> Sintomas > 10 dias, Piora após melhora ("Double Sickening") ou Febre alta + Pus > 3 dias.
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">Tratamento (SUS - 1ª Linha)</div>
+                <div class="rx-box"><strong>1. Amoxicilina (7 a 10 dias):</strong>
+   - Adulto: 500mg de 8/8h.
+   - Criança (50mg/kg/dia): <strong><span class="calc-dose" data-factor="0.33">Calc</span> mL</strong> (Susp 250/5) de 8/8h.
+
+<strong>2. Lavagem Nasal:</strong> Vigorosa com SF 0,9%.
+
+<strong>3. Corticoide Nasal (Budesonida/Mometasona):</strong>
+   - Adulto/Criança > 4 anos: 1 jato cada narina 12/12h.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">Falha ou Risco (Amox+Clavulanato)</div>
+                <div class="rx-box">Se uso recente de ATB ou comorbidades:
+- <strong>Amoxicilina + Clavulanato (875mg/125mg):</strong> 1 cp 12/12h.
+- <strong>Pediatria (Susp 250mg+62,5mg/5mL):</strong>
+  Dose 50mg/kg/dia (base Amox).
+  Dar <strong><span class="calc-dose" data-factor="0.33">Calc</span> mL</strong> de 8/8h.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card resp" data-key="influenza gripe tamiflu oseltamivir febre dor corpo">
+        <div class="card-header bg-red" onclick="toggle(this)">7. INFLUENZA (GRIPE / H1N1)</div>
+        <div class="card-body">
+            <div class="flag flag-red">
+                <strong>TRATAR (Oseltamivir):</strong> SRAG, Gestantes, < 5 anos, > 60 anos, Imunossuprimidos. Iniciar < 48h.
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">Oseltamivir (Tamiflu) - 5 dias</div>
+                <div class="rx-box"><strong>ADULTO:</strong> 75 mg (1 caps) de 12/12h.
+
+<strong>PEDIATRIA (Dose por Faixa de Peso):</strong>
+- &lt; 15 kg: 30 mg (Suspensão ou abrir caps).
+- 15 a 23 kg: 45 mg.
+- 23 a 40 kg: 60 mg.
+- &gt; 40 kg: 75 mg.
+<em>*Tomar de 12 em 12 horas por 5 dias.</em></div>
+            </div>
+            
+             <div class="rx-section">
+                <div class="rx-header">Sintomáticos Pediátricos</div>
+                <div class="rx-box"><strong>Dipirona:</strong> <span class="calc-dose" data-factor="1" data-type="gotas">Calc</span> gotas 6/6h.
+<strong>Ibuprofeno (100mg/mL):</strong> <span class="calc-dose" data-factor="0.5" data-type="gotas">Calc</span> gotas 8/8h.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==============================================
+         GASTRO / ABDOMEN (GASTRO)
+         ============================================== -->
+
+<div class="card gastro" data-key="geca diarreia vomito hda omeprazol ondansetrona floratil reidratacao zinco racecadotrila plasil bromoprida">
+        <div class="card-header bg-green" onclick="toggle(this)">GECA: MANEJO & DILUIÇÕES DETALHADAS</div>
+        <div class="card-body">
+            
+            <div class="rx-section">
+                <div class="rx-header">1. Hidratação & Sintomáticos (IV)</div>
+                <div class="rx-box"><strong>1. Ringer Lactato (ou SF 0,9%):</strong>
+   - <span class="dilution-info">Correr aberto em 30-60 min (Bolus) se desidratação.</span>
+   - Pediatria: 20 mL/kg (<span class="calc-dose" data-factor="20">Calc</span> mL).
+
+<strong>2. Antiemético (Escolha 1):</strong>
+   - <strong>Opção SUS (Metoclopramida/Plasil 10mg):</strong>
+     <span class="dilution-info">Diluir em 10-20mL AD ou SF. Lento! (Evita acatisia).</span>
+     <em>*RISCO: Evitar em idosos e crianças (Efeitos extrapiramidais).</em>
+   
+   - <strong>Opção Segura (Ondansetrona 8mg):</strong>
+     <span class="dilution-info">Diluir em 10-20 mL de AD ou SF 0,9%. Lento (2-5 min).</span>
+     <em>*Indicado se alergia ao Plasil, idosos ou cardiopatas (menos efeito colateral).</em>
+
+<strong>3. Dipirona 1g (Analgesia):</strong>
+   - <span class="dilution-info">Diluir em 10-20 mL de AD ou no soro da hidratação.</span>
+   - <em>*Nunca fazer rápido puro (risco de hipotensão). Lento > 3 min.</em>
+
+<strong>4. Escopolamina (Buscopan Simples):</strong>
+   - <span class="dilution-info">Diluir em 10 mL de AD. Lento.</span>
+
+<strong>5. Tenoxicam 20mg (Opcional - Dor intensa):</strong>
+   - <span class="dilution-info">Reconstituir em 2mL AD. Bolus lento.</span>
+   - <em>*CI: Suspeita de Dengue, Idosos, Renal Crônico.</em></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">2. Receita de Alta (Adulto)</div>
+                <div class="rx-box"><strong>1. Sais de Reidratação Oral (SRO) - <span class="rx-badge badge-sus">SUS</span>:</strong>
+   4 envelopes. Diluir 1 env em 1L água. Tomar 1 copo após cada evacuação líquida.
+
+<strong>2. Antiemético (Se náusea):</strong>
+   - <strong>Metoclopramida 10mg</strong> (SUS): 1 cp 8/8h.
+   - <em>Ou Bromoprida 10mg (SUS): 1 cp 8/8h.</em>
+   - <em>Ou Ondansetrona 4-8mg (Pago): Se falha ou risco de efeitos colaterais.</em>
+
+<strong>3. Antidiarreico (Opcional/Pago):</strong>
+   - <strong>Racecadotrila 100mg (Tiorfan):</strong> 1 cp 8/8h (Max 7 dias).
+   - <em>*Vantagem: Não prende o intestino (antissecretor). Custo elevado.</em>
+
+<strong>4. Probiótico (Opcional/Pago):</strong>
+   - Floratil 200mg: 1 cp 12/12h por 5 dias.
+
+<strong>5. Dipirona 500mg/1g:</strong> 6/6h se dor/febre.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">3. Pediatria</div>
+                <div class="rx-box"><strong>1. Zinco (Fundamental):</strong>
+   - &lt; 6 meses: 10 mg/dia (10-14 dias).
+   - &gt; 6 meses: 20 mg/dia (10-14 dias).
+
+<strong>2. Ondansetrona (Preferencial em Crianças):</strong>
+   - Dose: 0,15 mg/kg (<span class="calc-dose" data-factor="0.15" data-abs-max="8">Calc</span> mg).
+   - <em>*Evitar Plasil em crianças (alto risco de distonia). Se precisar usar SUS (Bromoprida gotas), monitore.</em>
+
+<strong>3. SRO (Plano A):</strong> 10 mL/kg após cada perda.</div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">4. Instruções ao Paciente</div>
+                <div class="rx-box" style="font-size: 0.85rem; border-left: 4px solid var(--warning);"><strong>DIETA:</strong> Manter dieta leve (arroz, batata, frango, bolacha água e sal).
+<strong>EVITAR:</strong> Leite (lactose), frituras, café e álcool.
+
+<strong>RETORNAR SE:</strong> Vômitos incoercíveis, sangue nas fezes, febre alta persistente ou diminuição da urina.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card gastro" data-key="diverticulite dor esquerda hinchey cipro metronidazol">
+        <div class="card-header bg-green" onclick="toggle(this)">DIVERTICULITE AGUDA</div>
+        <div class="card-body">
+            <div class="rx-box"><strong>Leve (Ambulatorial):</strong> Ciprofloxacino + Metronidazol (7-10d) + Dieta líquida.
+<strong>Grave:</strong> Internação + Ceftriaxona/Metro.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+        </div>
+    </div>
+
+    <div class="card gastro" data-key="drge refluxo gastrite omeprazol pantoprazol domperidona">
+        <div class="card-header bg-green" onclick="toggle(this)">DISPEPSIA & DRGE</div>
+        <div class="card-body">
+            <div class="rx-box">Omeprazol 20-40mg jejum + Domperidona se náusea.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+        </div>
+    </div>
+
+    <div class="card gastro" data-key="hemorroida procto constipacao fecaloma">
+        <div class="card-header bg-green" onclick="toggle(this)">CONSTIPAÇÃO & HEMORROIDAS</div>
+        <div class="card-body">
+            <div class="rx-box"><strong>Fecaloma:</strong> Fleet Enema ou Phosfoenema.
+<strong>Hemorroidas:</strong> Banho assento, Pomada Proctyl, Daflon.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+        </div>
+    </div>
+
+    <div class="card gastro" data-key="dente dor dentaria abscesso amoxicilina metronidazol clindamicina">
+        <div class="card-header bg-green" onclick="toggle(this)">INFECÇÃO DENTÁRIA</div>
+        <div class="card-body">
+            <div class="rx-box">Amoxicilina + Metronidazol (Anaeróbios) + Analgesia.
+<em>*Alerta Ludwig (Via aérea).</em><button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+        </div>
+    </div>
+
+    <div class="card gastro" data-key="colica renal pedra rim litiase ureterolitiase tamsulosina">
+        <div class="card-header bg-green" onclick="toggle(this)">CÓLICA RENAL</div>
+        <div class="card-body">
+            <div class="rx-box"><strong>PS:</strong> Cetoprofeno IV + Tramadol/Morfina.
+<strong>Alta:</strong> Tamsulosina 0,4mg + Analgesia.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+        </div>
+    </div>
+
+    <!-- ==============================================
+         INFECTO / URO / GINECO
+         ============================================== -->
+
+    <div class="card infecto" data-key="itu cistite pielonefrite uretrite gonorreia clamidia">
+        <div class="card-header bg-green" onclick="toggle(this)">CISTITE</div>
+        <div class="card-body">
+            <div class="rx-section">
+                <div class="rx-box">▶️ MULHER ADULTA (NÃO GESTANTE)
+
+NITROFURANTOÍNA 100 MG ----------------- 1 CAIXA
+TOMAR 1 COMPRIMIDO VO 12/12H, POR 5 DIAS.
+
+🔁 ALTERNATIVA:
+FOSFOMICINA TROMETAMOL 3 G ----------------- 1 ENVELOPE
+POSOLOGIA: DOSE ÚNICA VO.
+
+DISSOLVER TODO O CONTEÚDO DO ENVELOPE EM ½ COPO DE ÁGUA E INGERIR EM DOSE ÚNICA, PREFERENCIALMENTE À NOITE, APÓS ESVAZIAR A BEXIGA.
+TOMAR LONGE DAS REFEIÇÕES.
+
+▶️ GESTANTE
+
+✅ NITROFURANTOÍNA 100 MG ----------------- 1 CAIXA
+TOMAR 1 COMPRIMIDO VO 12/12H, POR 5 DIAS
+
+📌 PODE SER USADA ATÉ 36 SEMANAS DE GESTAÇÃO.
+🚫 EVITAR NITROFURANTOÍNA: ≥ 37 SEMANAS.
+
+🔁 OPÇÕES SEGURAS EM QUALQUER IDADE GESTACIONAL:
+
+CEFALEXINA 500 MG ----------------- 1 CAIXA
+TOMAR 1 COMPRIMIDO VO 6/6H, POR 7 DIAS.
+
+FOSFOMICINA TROMETAMOL 3 G ----------------- 1 ENVELOPE
+POSOLOGIA: DOSE ÚNICA VO.
+
+DISSOLVER TODO O CONTEÚDO DO ENVELOPE EM ½ COPO DE ÁGUA E INGERIR EM DOSE ÚNICA, PREFERENCIALMENTE À NOITE, APÓS ESVAZIAR A BEXIGA.
+
+▶️ IDOSO / DOENÇA RENAL CRÔNICA
+
+🚫 EVITAR NITROFURANTOÍNA SE CLCR < 30 ML/MIN.
+
+AMOXICILINA + CLAVULANATO 875/125 MG ----------------- 1 CAIXA
+TOMAR 1 COMPRIMIDO VO 12/12H, POR 7 DIAS.
+
+▶️ ALERGIA A BETA-LACTÂMICOS
+
+FOSFOMICINA TROMETAMOL 3 G ----------------- 1 ENVELOPE
+POSOLOGIA: DOSE ÚNICA VO.
+
+DISSOLVER TODO O CONTEÚDO DO ENVELOPE EM ½ COPO DE ÁGUA E INGERIR EM DOSE ÚNICA, PREFERENCIALMENTE À NOITE, APÓS ESVAZIAR A BEXIGA.
+<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+            <div class="rx-section">
+                <div class="rx-header">📝 ORIENTAÇÕES (COPIAR E COLAR NA RECEITA)</div>
+                <div class="rx-box">TOMAR O ANTIBIÓTICO PELO TEMPO PRESCRITO, MESMO COM MELHORA DOS SINTOMAS.
+AUMENTAR INGESTÃO HÍDRICA.
+EVITAR SEGURAR URINA.
+RETORNAR AO PS SE: FEBRE, DOR LOMBAR, NÁUSEAS/VÔMITOS, PIORA OU AUSÊNCIA DE MELHORA EM ATÉ 72 HORAS<button class="copy-btn" onclick="copy(this)">Copiar</button></div>        
+</div>
+            <div class="rx-section">
+                <div class="rx-header">📚 REFERÊNCIAS</div>
+                <div class="rx-box">FEBRASGO – INFECÇÃO URINÁRIA NA GESTAÇÃO
+HTTPS://WWW.FEBRASGO.ORG.BR
+
+UPTODATE – ACUTE UNCOMPLICATED CYSTITIS
+HTTPS://WWW.UPTODATE.COM/CONTENTS/ACUTE-UNCOMPLICATED-CYSTITIS-IN-WOMEN<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card dermato" data-key="dengue aedes hidratacao prova laço grupos a b c choque">
+        <div class="card-header bg-red" onclick="toggle(this)">DENGUE</div>
+        <div class="card-body">
+            <div class="rx-box"><strong>Grupo A:</strong> SRO em casa.
+<strong>Grupo B (Sangramento/Risco):</strong> Hemograma.
+<strong>Grupo C (Alarme):</strong> Hidratação EV 10mL/kg Imediato.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+        </div>
+    </div>
+
+    <div class="card trauma" data-key="tetano vacina antitetanica sat ferimento sujo mordedura raiva">
+        <div class="card-header bg-yellow" onclick="toggle(this)">TÉTANO & RAIVA</div>
+        <div class="card-body">
+            <div class="rx-box"><strong>Tétano:</strong> Ferida suja + Vacina > 5 anos -> Reforço. (SAT se incerta).
+<strong>Mordedura:</strong> Amox+Clav se mão/gato. Vacina Raiva se animal desconhecido.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+        </div>
+    </div>
+
+    <div class="card infecto" data-key="nefrolitiase colica renal">
+        <div class="card-header bg-purple" onclick="toggle(this)">CÓLICA RENAL</div>
+        <div class="card-body">
+            <div class="rx-section">
+                <div class="rx-box">▶️ PRESCRIÇÃO NO PS:
+
+1 - BUSCOPAN COMPOSTO® 1 AMPOLA EV (ENDOVENOSO) + TRAMADOL 100 MG (ENDOVENOSO) + BROMOPRIDA 10 MG (ENDOVENOSO)
+
+CORRER EM UM SORO FISIOLÓGICO 0,9% 250 ML EV
+
+<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+            <div class="rx-section">
+                <div class="rx-header"> ▶️PRESCRIÇÃO AMBULATORIAL</div>
+                <div class="rx-box">USO INTERNO 
+
+1. CETOPROFENO 100 MG ----------------- 1 CAIXA
+TOME UM COMPRIMIDO A CADA 12 HORAS POR 5 DIAS
+
+2. PARACETAMOL + CODEINA 500 + 30 MG ---------- 1 CAIXA
+TOME UM COMPRIMIDO A CADA 6 HORAS SE DOR
+
+3. DOXAZOSINA 4 MG ----------------- 1 CAIXA
+TOME UM COMPRIMIDO 1 VEZ AO DIA ATÉ 28 DIAS (4 SEMANAS) OU ATÉ EXPULSÃO DO CÁLCULO
+
+OU
+
+3. TANSULOSINA 0,4MG ----------------- 1 CAIXA
+TOMAR UMA CÁPSULA À NOITE ATÉ 28 DIAS (4 SEMANAS) OU ATÉ EXPULSÃO DO CÁLCULO
+<button class="copy-btn" onclick="copy(this)">Copiar</button></div>        
+</div>
+            <div class="rx-section">
+                <div class="rx-header">📚 REFERÊNCIAS</div>
+                <div class="rx-box">UpToDate – Medical expulsive therapy for ureteral stones
+https://www.uptodate.com/contents/medical-expulsive-therapy-for-ureteral-stones
+<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==============================================
+         DIVERSOS / OUTROS
+         ============================================== -->
+
+    <div class="card dermato" data-key="alergia erisipela celulite herpes zoster sarna escabiose">
+        <div class="card-header bg-purple" onclick="toggle(this)">DERMATOLOGIA</div>
+        <div class="card-body">
+            <div class="rx-box"><strong>Erisipela/Celulite:</strong> Cefalexina ou Penicilina.
+<strong>Escabiose:</strong> Ivermectina + Permetrina.
+<strong>Herpes Zoster:</strong> Aciclovir 800mg 5x/dia.
+<strong>Dermatite Atópica:</strong> Hidratação + Corticoide tópico.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+        </div>
+    </div>
+
+    <div class="card dermato" data-key="conjuntivite olho vermelho hordeolo cerume otite epistaxe">
+        <div class="card-header bg-blue" onclick="toggle(this)">OFTALMO & OTORRINO</div>
+        <div class="card-body">
+            <div class="rx-box"><strong>Conjuntivite:</strong> Tobramicina (Bact) ou Lubrificante (Viral).
+<strong>Hordéolo:</strong> Calor local.
+<strong>Trauma Ocular:</strong> Fluoresceína. Não dar anestésico p/ casa.
+<strong>Otite Média:</strong> Amoxicilina. <strong>Externa:</strong> Gotas (Cipro).
+<strong>Epistaxe:</strong> Compressão, Adrenalina tópica, Tamponamento.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+        </div>
+    </div>
+
+    <div class="card trauma" data-key="lombalgia dor costas gota costocondrite artrite fratura entorse">
+        <div class="card-header bg-green" onclick="toggle(this)">ORTOPEDIA & REUMATO</div>
+        <div class="card-body">
+            <div class="rx-box"><strong>Lombalgia:</strong> AINE + Relaxante Muscular + Opioide fraco.
+<strong>Gota:</strong> Indometacina/Naproxeno + Colchicina.
+<strong>Artrite Séptica:</strong> Punção diagnóstica.
+<strong>Entorse:</strong> PRICE (Proteção, Repouso, Gelo).
+<strong>Fratura Exposta:</strong> Cefazolina + Gentamicina + Tétano.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+        </div>
+    </div>
+    <div class="card reumato" data-key="reumato artrite gota lupus vasculite">
+    <div class="card-header bg-purple" onclick="toggle(this)">
+        GOTA CRISE AGUDA
+    </div>
+
+    <div class="card-body">
+
+        <div class="rx-box">
+▶️ PRIMEIRA LINHA
+
+COLCHICINA 0,5 MG ----------------- 1 CAIXA 
+TOMAR 1 COMPRIMIDO VO 12/12H, POR 3–5 DIAS.
+
+OU
+
+INDOMETACINA 50MG ----------------- 1 CAIXA 
+TOMAR 1 COMPRIMIDO VO 12/12H, POR 5 DIAS.
+
+OU
+
+NAPROXENO 500MG ----------------- 1 CAIXA 
+TOMAR 1 COMPRIMIDO VO 12/12H, POR 3–5 DIAS.
+
+
+▶️ IDOSO FRÁGIL / DRC / CONTRAINDICAÇÕES A AINES
+
+PREDNISONA 20 MG ----------------- 1 CAIXA
+TOMAR 1 CP VO 1X/DIA, POR 5 DIAS.
+
+🚫 EVITAR AINE EM DRC, ICC, ÚLCERA, HAS DESCONTROLADA.
+
+📝 ORIENTAÇÕES
+
+SE DOR MODERADA A INTENSA OU RESPOSTA INSUFICIENTE À MONOTERAPIA:
+ASSOCIAR AINE + COLCHICINA OU CORTICOIDE + COLCHICINA, CONFORME CONTRAINDICAÇÕES.
+EVITAR ASSOCIAÇÃO DE AINE COM CORTICOIDE SISTÊMICO.
+
+REPOUSO DA ARTICULAÇÃO, GELO LOCAL.
+NÃO INICIAR OU AUMENTAR ALOPURINOL DURANTE A CRISE.
+<button class="copy-btn" onclick="copy(this)">Copiar</button>
+
+📚 REFERÊNCIAS
+
+2020 AMERICAN COLLEGE OF RHEUMATOLOGY (ACR) GUIDELINE FOR THE MANAGEMENT OF GOUT
+HTTPS://WWW.NCBI.NLM.NIH.GOV/PMC/ARTICLES/PMC10563586/
+
+AMERICAN COLLEGE OF RHEUMATOLOGY – GOUT
+HTTPS://RHEUMATOLOGY.ORG/GUIDELINES/GOUT
+
+        </div>
+
+    </div>
+</div>
+
+    <div class="card obs" data-key="pediatria febre dor dipirona paracetamol ibuprofeno gotas peso crianca">
+        <div class="card-header bg-blue" onclick="toggle(this)">PEDIATRIA: FEBRE & DOR (DOSES)</div>
+        <div class="card-body">
+            <div class="flag flag-blue">
+                Peso considerado: <span class="weight-display" style="font-weight:bold;">--</span> kg
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">Dipirona (Gotas 500mg/mL)</div>
+                <div class="rx-box"><strong>Dose:</strong> 15 a 25 mg/kg/dose (6/6h).
+<strong>Prática (Gotas):</strong> 1 gota/kg (até 40 gotas).
+<strong>Cálculo mL:</strong> <span class="calc-dose" data-factor="0.04" data-type="ml">Calc</span> mL por dose.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">Paracetamol (Gotas 200mg/mL)</div>
+                <div class="rx-box"><strong>Dose:</strong> 10 a 15 mg/kg/dose (6/6h).
+<strong>Prática (Gotas):</strong> 1 gota/kg.
+<strong>Cálculo mL:</strong> <span class="calc-dose" data-factor="0.06" data-type="ml">Calc</span> mL por dose.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">Ibuprofeno (Gotas 50mg/mL e 100mg/mL)</div>
+                <div class="rx-box"><strong>Dose:</strong> 10 mg/kg/dose (8/8h).
+<strong>Suspensão 50mg/mL (5%):</strong> <span class="calc-dose" data-factor="0.2" data-type="ml">Calc</span> mL (1 gota/kg).
+<strong>Suspensão 100mg/mL (10%):</strong> <span class="calc-dose" data-factor="0.1" data-type="ml">Calc</span> mL (1 gota/2kg).<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card obs" data-key="pediatria antibiotico amoxicilina azitromicina ceftriaxona dose">
+        <div class="card-header bg-blue" onclick="toggle(this)">PEDIATRIA: ANTIBIÓTICOS & OUTROS</div>
+        <div class="card-body">
+            
+            <div class="rx-section">
+                <div class="rx-header">Amoxicilina (Susp. 250mg/5mL)</div>
+                <div class="rx-box"><strong>Infecções Leves (IVAS/Otite):</strong> 50 mg/kg/dia.
+Dividir em 3 tomadas (8/8h).
+Volume por DOSE: <span class="calc-dose" data-factor="0.33" data-type="ml">Calc</span> mL a cada 8h.
+
+<strong>Pneumonia/Otite Resistente:</strong> 80-90 mg/kg/dia.
+Dividir em 2 ou 3 tomadas.
+Volume por DOSE (12/12h): <span class="calc-dose" data-factor="0.9" data-type="ml">Calc</span> mL a cada 12h.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">Azitromicina (Susp. 200mg/5mL)</div>
+                <div class="rx-box"><strong>Dose:</strong> 10 mg/kg/dia (1x ao dia) por 3 a 5 dias.
+Volume por DOSE: <span class="calc-dose" data-factor="0.25" data-type="ml">Calc</span> mL (1x ao dia).<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">Ceftriaxona (EV/IM)</div>
+                <div class="rx-box"><strong>Dose Padrão:</strong> 50 a 100 mg/kg/dia (1x ao dia).
+Dose em mg: <span class="calc-dose" data-min="50" data-max="100">Calc</span> mg.
+*Diluir em SF ou Lidocaína (se IM).<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+
+            <div class="rx-section">
+                <div class="rx-header">Ondansetrona (Vômitos)</div>
+                <div class="rx-box"><strong>Dose:</strong> 0,15 mg/kg (EV ou SL).
+Máx 4mg (< 30kg) ou 8mg (> 30kg).
+Cálculo dose: <span class="calc-dose" data-factor="0.15" data-abs-max="8">Calc</span> mg.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" data-key="receita atestado nausea febre intoxicacao alcool pontos">
+        <div class="card-header bg-gray" onclick="toggle(this)">GERAIS & ADMINISTRATIVO</div>
+        <div class="card-body">
+            <div class="rx-box"><strong>Náusea:</strong> Ondansetrona/Plasil.
+<strong>Febre:</strong> Dipirona/Paracetamol.
+<strong>Etilismo:</strong> Tiamina + Glicose + Hidratação.
+<strong>Atestado:</strong> Consequência do ato médico. CID só com autorização.
+<strong>Pontos:</strong> Face 5d, Couro 7-10d, Tronco 10-14d.<button class="copy-btn" onclick="copy(this)">Copiar</button></div>
+        </div>
+    </div>
+
+    <div class="footer-prescricao">
+        Baseado em Evidências e Diretrizes Atuais</p>
+        <p>
+            1. <em>Advanced Trauma Life Support (ATLS)</em> 10th & 11th Ed.<br>
+            2. <em>Advanced Cardiovascular Life Support (ACLS)</em> AHA 2020/2023.<br>
+            3. <em>Pediatric Advanced Life Support (PALS)</em> AHA.<br>
+            4. <em>Rosen's Emergency Medicine: Concepts and Clinical Practice</em> 9th Ed.<br>
+            5. Diretrizes da Sociedade Brasileira de Cardiologia (SBC) e AMIB.
+        </p>
+        <p style="color: var(--danger); font-weight: bold;">
+            ⚠️ USO EXCLUSIVO PARA PROFISSIONAIS MÉDICOS.<br>
+            Sempre confira doses e alergias antes da prescrição.
+        </p>
+    </div>
+
+</div> <script>
+    // Inicializar estado dos cards
+    console.log("PA Master Guide 3.0 Carregado com Sucesso.");
+</script>
+</body>
+</html>
